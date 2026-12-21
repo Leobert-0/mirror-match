@@ -15,7 +15,7 @@ export function KeyboardHints(swap: () => void) {
 
   return {
     place(canvasHeight: number) {
-      controls.style.setProperty('--control-offset', `${canvasHeight * 0.47}px`)
+      controls.style.setProperty('--control-offset', `${canvasHeight * 0.48}px`)
     },
     showSeat(viewer: Seat) {
       const hero = viewer === 'A' ? 'knight' : 'mage'
