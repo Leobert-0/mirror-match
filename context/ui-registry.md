@@ -25,13 +25,15 @@ Search by responsibility before creating a component. Reuse an existing implemen
 
 ## Built Components
 
-The following versions are built for G-02, item 01. See the [device QA log](progress-tracker.md#device-qa-log) and [fixture](test-plan.md#reproducing-item-01). The [art record](../src/assets/README.md) covers both PNGs.
+The following versions are built for G-02 through item 02. See the [device QA log](progress-tracker.md#device-qa-log), [movement fixture](test-plan.md#reproducing-item-01), [sweep fixture](test-plan.md#reproducing-item-02) and [art record](../src/assets/README.md).
 
 | Component and path | Inputs and output | Appearance and checks | Deferred variants |
 |---|---|---|---|
 | ArenaView · `src/client/ArenaView.ts` | Training map, seat, clock, viewport and movement intent. Schedules the local steps and draws the projected match. | Fixed grass and river backdrop, centered fit, both endpoints, resize, unavailable asset and Retry | Alternate themes and later combat layers |
 | HeroView · `src/client/HeroView.ts` | Seat, projected body center and viewer. Displays knight or mage. | Distinct static silhouettes, contact shadow, local ring. Checked idle, horizontal travel, both limits and switch. | Animated poses, G-03 |
-| HeroStatus · `src/ui/HeroStatus.ts` | Local flag selects identity only. | Upright YOU or RIVAL on ink with a pointer. Both positions and edges checked. | Numeric HP and fill in item 03, later statuses |
+| HeroStatus · `src/ui/HeroStatus.ts` | Local flag selects identity only. | YOU below the local ring clears the sweep. RIVAL stays above with a pointer. Both seats and edges checked. | Numeric HP and fill in item 03, later statuses |
+| AimGuide · `src/client/AimGuide.ts` | Local projected origin and unit direction from the current step. | Open cyan arrow with ink keyline and launch ring. Both limits, movement, resize and seat swap checked. | Countdown and elimination visibility |
+| BlockerView · `src/client/BlockerView.ts` | Projected center, configured radius and direction sign. | Round bronze shield with a short white wake on the trailing side. Both turns and seats checked. | Interception feedback in item 03 |
 | KeyboardHints · `src/ui/KeyboardHints.ts`, `index.html`, `src/ui/arena.css` | Intent, bindings, display height and seat. Emits switch and announces the controlled hero. | `#controls`, `.movement`, `kbd.pressed`, `#swap`, `#identity`. Checked neutral, pressed, opposing keys, visible Tab focus, click, V, narrow strip and blur. | Touch belongs to MovePad |
 
 ## Shared Style Foundation
@@ -48,8 +50,6 @@ Paths in the following tables are relative to the indicated proposed directory. 
 
 | Component | Proposed file | Input and states | Used by |
 |---|---|---|---|
-| BlockerView | `BlockerView.ts` | Projected body, motion sign and contact event. Cruise, reverse, intercept | G-02 |
-| AimGuide | `AimGuide.ts` | Actual release anchor and projected direction. Both limits, active, optional countdown and hidden | G-02 |
 | ProjectileView | `ProjectileView.ts` | Shot ID, ownership and position. Outgoing, incoming and retired | G-02 |
 | ImpactView | `ImpactView.ts` | Event ID, location and kind. Hit, block and reduced motion. A miss leaves no hit mark. | G-02 |
 

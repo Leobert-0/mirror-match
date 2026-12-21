@@ -32,6 +32,13 @@ Use constructed fixture values independent of release balance. A strictly center
 3. At the right edge press V while still holding right. The knight must remain at that x above the river, with the mage centered below until a fresh movement press. Repeat both endpoints as the mage. Use the Switch seat button to return. Verify that both heroes keep their horizontal positions.
 4. At 800 × 600 check that the centered canvas has equal top and bottom margins and the document height equals the viewport. At 640 × 360 and 480 × 320 check the lower ring against the controls at center and edges. Tab to the button and check visible focus.
 
+### Reproducing item 02
+
+1. Run `npm test`. In `tests/duel.test.ts`, T04 checks both sweeps at each step for a full cycle, including exact limits while moving. T18 checks both blocker turns and a long run. A separate asymmetric fixture forces overshoot and multiple turns in one step.
+2. In the browser, watch the arrow while walking left. Its ring follows the hero, the arrow rotates at a steady rate and the tip remains visible even when pointing out from the left endpoint. Move the mouse across the canvas and confirm it cannot steer.
+3. Press V during a sweep, walk right as the mage and resize the window during travel. Check the local arrow still points across the channel. Check the lower nameplate clears the controls at 854 × 480 and 640 × 360.
+4. Observe for at least 11 seconds of foreground game time. The shield should reverse near both river edges, leaving the wake behind it. Moving and swapping heroes must leave its path uninterrupted. Repeat the start-boundary check with countdown in item 04.
+
 ---
 
 ## Core Acceptance Matrix

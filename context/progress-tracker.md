@@ -8,13 +8,13 @@ Update after each [build-plan item](build-plan.md). Keep evidence separate from 
 
 | Field | Status |
 |---|---|
-| Current phase | Phase 1, browser-based core prototype. 1 of 6 phase items verified. |
-| Last completed | 01 Fixed arena and horizontal movement, 2026-12-21 |
-| In progress | None. Stopped at the item 01 boundary. |
-| Next | 02 Sweep and moving blocker |
-| Blocked | No current blocker. Q02 and Q03 need trial values in item 02. |
+| Current phase | Phase 1, browser-based core prototype. 2 of 6 phase items verified. |
+| Last completed | 02 Sweep and moving blocker, 2026-12-21 |
+| In progress | None. Stopped at the item 02 boundary. |
+| Next | 03 One projectile and three outcomes |
+| Blocked | No current blocker. Choose provisional projectile and damage settings in item 03. |
 | Target | One repeatable offline Player vs AI duel in a desktop browser |
-| Evidence | [Item 01 tests and browser checks](#device-qa-log). The initial workspace contained planning documents only, without Git metadata or a game build. |
+| Evidence | [Tests and desktop browser checks](#device-qa-log). The initial workspace contained planning documents only, without Git metadata or a game build. |
 
 ## How to Update
 
@@ -41,7 +41,7 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 ### Phase 1 — Browser-Based Core Prototype
 
 - [x] 01 Fixed arena and horizontal movement
-- [ ] 02 Sweep and moving blocker
+- [x] 02 Sweep and moving blocker
 - [ ] 03 One projectile and three outcomes
 - [ ] 04 Countdown, results and reset
 - [ ] 05 Rule-based opponent
@@ -86,7 +86,8 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 | Area | First phase | Status |
 |---|---|---|
 | Arena and horizontal movement | 1 | Item 01 verified with stationary rival and two viewing seats |
-| Aim, blocker, projectile and results | 1 | Specified, unbuilt |
+| Automatic sweep and moving blocker | 1 | Item 02 verified in the movement fixture. Interception pending. |
+| Projectile and results | 1 | Specified, unbuilt |
 | Simple rule-based opponent and match interface | 1 | Specified, unbuilt |
 | Multiple abilities, cooldowns and expanded AI | 2 | Planned |
 | Responsive controls and web deployment | 3 | Planned |
@@ -107,6 +108,12 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 | Reference interpretation | Treat screenshot layout as visual guidance. No approved economy, brand, timer or slot count. | Preserve original content and open decisions | [Design](../design.md) |
 
 ## Decisions Made During Build
+
+### 2026-12-21 · Item 02 · provisional tuning
+
+- **Q02.** Both seats start straight ahead, sweeping right at 76°/s between −76° and +76°. One full cycle lasts 4 seconds. The launch ring sits 74 units toward the river from each body center. This clears the silhouettes while keeping opposite track endpoints in reach. The local plate sits below the feet to leave the arc clear.
+- **Q03.** Trial shield radius 36, center y 360, path x 80–1200. It starts at x 360 moving right at 210 units/s. The wake marks the trailing side and lies outside the body. These are movement settings only. Contact rules belong to item 03.
+- Tuning lives in `src/content/training.ts`. The fixed clock advances `src/core/duel.ts` independently of rendering. Both views use the same world pose. No new dependencies.
 
 ### 2026-12-21 · Repository setup
 
@@ -174,6 +181,21 @@ These are reversible trials. The Q entries below remain open for balance and pro
 | Q33 | Seat projection and coordinate units | Consistent motion and mirrored feedback | Try vertical reflection only and preserve screen x for both players | Trial 01 |
 
 ## Device QA Log
+
+### 2026-12-21 · Item 02 · local build based on ad0dca9
+
+Git checkpoint on 2026-12-22 · `feat/02-aim-sweep-and-moving-blocker` · [simulation and tests](https://github.com/Leobert-0/mirror-match/commit/6518d4f) · [arena visuals](https://github.com/Leobert-0/mirror-match/commit/2d03611). Repeated type checking, all 15 tests and the production build successfully before publishing the branch.
+
+Windows 10 x64, Node 24.11.1 and npm 11.6.2. `npm run typecheck`, `npm test` (15/15) and `npm run build` passed. The existing Vite chunk warning remains (1,556.44 kB JS, 416.05 kB gzip). No lint script. See [reproduction](test-plan.md#reproducing-item-02), [rule tests](../tests/duel.test.ts) and [production screenshot](../docs/river-arena.png).
+
+| Check | Observed result |
+|---|---|
+| T04 · pass | Both sweeps maintained the expected angular distance every step while moving and switching. Exact turns at steps 120 and 360 faced inward without a pause. Both local projections aimed across the river. The extreme diagonal was reachable. |
+| T18 · pass for item 02 | The shield reached x 1200 at step 480 and x 80 at step 1120. It stayed bounded over 12,000 steps. Overshoot and multiple turns passed for both motion types. The same inputs gave identical state after 1,200 steps at 15, 30, 60, 144 Hz and irregular pacing. Repeat across activation when countdown exists. |
+| Browser checks | Playwright CLI, headless desktop Chrome 159 and Firefox 159, Vite production preview. Moved A left, pressed V, moved B right, switched back by click. Both reversals observed in each browser. Checked 1280 × 720, 1440 × 640, 800 × 600, 640 × 360 and 854 × 480. Mouse movement in Chrome left the sweep automatic. |
+| Layout regression | The first arrow outline reached the rightmost canvas pixel. Shortened its tip and raised the anchor to clear the plume. Checked both ends and label clearance. A resize probe initially read the previous canvas dimensions before the next animation frame. Repeated measurements on rendered frames passed in both browsers. |
+
+Projectiles, interception, countdown, AI, mobile and physical device performance were outside this item.
 
 ### 2026-12-21 · Item 01 · local build 0.1.0
 
