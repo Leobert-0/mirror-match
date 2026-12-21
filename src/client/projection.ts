@@ -4,3 +4,7 @@ import type { Point, Seat } from '../core/arena.ts'
 export function project(point: Point, viewer: Seat, height: number): Point {
   return { x: point.x, y: viewer === 'A' ? point.y : height - point.y }
 }
+
+export function projectDirection(direction: Point, viewer: Seat): Point {
+  return { x: direction.x, y: viewer === 'A' ? direction.y : -direction.y }
+}
