@@ -1,0 +1,90 @@
+# Test Plan
+
+Use this alongside the [build plan](build-plan.md). All entries are planned acceptance checks. Apply each check to the mechanics available in that item. Record untested parts as pending and repeat the complete check when those mechanics arrive. A passing result needs evidence in the [progress tracker](progress-tracker.md). This document contains no executed gameplay tests.
+
+---
+
+## How to Use
+
+1. Choose the test IDs linked to the item. Read the relevant [combat rules](combat-systems.md), [architecture](architecture.md) and [UI states](ui-registry.md).
+2. Fix the rules revision, starting state, time source, inputs and AI seed if used. Mark temporary parameters as fixture data. Record both world values and the local seat for a view issue.
+3. Run rule tests without rendering. Use browser checks for screen position, touch, sound and interruptions. Use separate clients for multiplayer.
+4. Compare the observable result with the expected behavior. Report pass, fail, blocked or not run. An unimplemented feature cannot pass.
+5. For a regression, retain the smallest reproducing state, action sequence and expected outcome. Update linked decisions when the expected rule changes.
+
+## Test Fixtures
+
+| Fixture | Setup | Isolates |
+|---|---|---|
+| Clear crossing | Align stationary heroes and send an ordinary bolt straight across while the obstacle passes elsewhere. | Aim, single hit and damage |
+| Late interception | Place the blocker away from the line at launch. Choose motion so it reaches the line at the same time as the bolt. | Contact in flight |
+| Early crossing | Reuse the shot with a blocker that has already left the path at crossing time. | A clear shot after earlier obstruction |
+| Edge turn | Begin near a limit with more movement remaining than distance to the limit. | Reflection, overshoot and same-step reversal |
+| Final exchange | Put each hero within one hit of elimination. Arrange legal opposing impacts in one step. | Simultaneous-elimination policy |
+| Two views | Render a single asymmetric fixture with different x positions for the heroes, angled travel and off-center blocker. | Seat transform, input direction and upright labels |
+
+Use constructed fixture values independent of release balance. A strictly centered, straight shot alone cannot detect a horizontal mirroring error.
+
+### Reproducing item 01
+
+1. Run `npm test` for movement, projection and the fixed clock. The T03 marker in `tests/projection.test.ts` travels from (256, 390) to (289, 346). Its displacement should project to (+33, −44) for A and (+33, +44) for B. Repeat with a live shot in item 03.
+2. Open the local build at 1280 × 720. Move the lower knight all the way left and right with the arrows. Release midway, hold both keys together and move again. Check that only the lower hero moves. Change to 960 × 540 and 1440 × 640 while moving.
+3. At the right edge press V while still holding right. The knight must remain at that x above the river, with the mage centered below until a fresh movement press. Repeat both endpoints as the mage. Use the Switch seat button to return. Verify that both heroes keep their horizontal positions.
+4. At 800 × 600 check that the centered canvas has equal top and bottom margins and the document height equals the viewport. At 640 × 360 and 480 × 320 check the lower ring against the controls at center and edges. Tab to the button and check visible focus.
+
+---
+
+## Core Acceptance Matrix
+
+| ID | Exercise | Expected evidence |
+|---|---|---|
+| T01 | Hold left then right beyond each endpoint, release, repeat for both seats. | Body stays inside each legal interval, y stays fixed, release stops movement and the channel cannot be crossed. |
+| T02 | Change browser size and aspect ratio during movement. | Both endpoints and the complete projectile path remain visible. No scroll, cropped bank or changed world bounds. |
+| T03 | Run Two views, move right and project a diagonal bolt. | Each local hero is below, right stays right, directions and effects agree with projection, and state is unchanged by drawing. |
+| T04 | Observe constant sweep across equal time samples, exact endpoints and Edge turn. Move during a turn. | Magnitude of angular rate stays constant. Overshoot reflects, direction reverses once per crossing and movement never resets aim. |
+| T05 | Press while moving at a known angle, near a turn and at a turn. Move the cursor and release movement. | Bolt starts at that step's release point in the guide direction. Later aim and pointer motion do not bend it. |
+| T06 | Replay identical step-indexed actions under slow, fast and irregular render pacing for the same simulated duration. | Same step count, positions within declared tolerance, same contact order, HP and outcome. Compare game time independently of rendered frames. |
+| T07 | Run Clear crossing, retaining visual overlap after the hit. Then run a clean miss. | Exactly one hit event, configured HP loss once and shot retirement. A miss gives no hit or damage. |
+| T08 | Compare Late interception and Early crossing. Place a hero directly behind the first contact. | First shot blocks once and does no damage. Second travels onward. The water itself never blocks. |
+| T09 | Hold movement on both seats throughout countdown and observe the obstacle. | Both heroes can move within bounds. Obstacle continues and retains position across activation. |
+| T10 | Press repeatedly and hold a skill before start, including the final disabled interval. | No launch, damage, cost or cooldown. No stored press fires on activation under the proposed fresh-press rule. |
+| T11 | Compare the last locked step with the first legal fresh press after the start. | Phase opens once from the match clock. Earliest valid input succeeds and HUD lock matches the rule. |
+| T12 | Deliver a lethal hit with another projectile still in flight, then press again. | HP reaches zero, one terminal result is sealed and late hits or presses cannot change it. |
+| T13 | Repeat with A winning and B winning. Review both local views. | Winner sees VICTORY, loser sees DEFEAT. The recorded winner ID is the same for both. |
+| T14 | Give the bot boundary, early cast and blocked-shot situations. Then play against it. | Same restrictions as human. Bot can move during countdown, attack legally, defeat an idle hero and be beaten. |
+| T15 | With cooldowns enabled, repeat, hold and deliver duplicate presses for both controllers around ready time. | Exactly one accepted cast per valid activation. Early requests spend nothing. Display and legal readiness agree. |
+| T16 | Check compact and wide landscape, both end positions, longer labels, keyboard focus and later touch safe areas. | Hero, aim, blocker, incoming shot, health and status stay visible. No inaccessible or overlapping actions. |
+| T17 | In Classic, join from two clients, start together, move, block a shot and finish. | Both see themselves below. Compare the same authoritative step for positions, sweep, contacts, HP, start and terminal result. |
+
+## Regression and Expansion Checks
+
+| ID | Exercise | Expected evidence |
+|---|---|---|
+| T18 | Run Edge turn for the blocker with varied render timing. | Predictable speed, no teleport, no drift out of the channel and no reset at start. |
+| T19 | Cross a moving target in one step, graze an edge, reverse mid-step and expire just before a contact. | Earliest valid contact wins even without endpoint overlap. Expired shots cannot damage. Exact ties follow Q15. |
+| T20 | Run Final exchange. Reverse iteration order and repeat. Replay the match. | One outcome under Q16 independent of ordering. Replay clears input, events, shots, AI state, cooldowns and old result. |
+| T21 | Hide the tab while moving, restore it, deny audio playback and simulate an asset failure. | No stuck movement, automatic pending cast or burst of catch-up damage. Muted play works. Failed loading allows recovery before start. |
+| T22 | Compare hit, miss and block in grayscale, with effects muted and reduced motion active. | All outcomes and remaining HP are identifiable. Effects never change timing. |
+| T23 | Hold left, tap a skill with a second finger, release it, then cancel the movement pointer. Rotate or resize. | Casting does not release movement. Cancellation stops the intended action. Resuming does not replay touches. |
+| T24 | Inject controlled delay, stale or duplicate inputs and invalid state claims into a test room. | Server accepts legal actions once and owns position, aim, damage and result. Clients converge without duplicate effects. Record release error. |
+| T25 | Leave, disconnect, idle, reconnect, cancel before start, interrupt room and request rematch. | Approved policy is visible. No fabricated settlement, no local room pause and no stale state on rejoin or rematch. |
+| T26 | Equip owned, incompatible, duplicate and unavailable items. Restart and attempt a stale loadout. | Legal changes persist. Invalid combinations fail with an explanation. Accepted match stats stay fixed. |
+| T27 | Replay a result delivery and interrupt settlement before retry. | Official history, rating and any approved rewards apply once under the same settlement key. |
+| T28 | Run Android and browser builds, background the app and return. Check supported cross-play with a real room. | Shared rule outcomes, safe controls, correct lifecycle recovery and documented limits per device. |
+
+## Playtest Notes
+
+Ask a new player to start an AI duel without coaching. Watch whether they identify their hero, try to drag the aim arrow, notice countdown movement and tell why a shot failed. Afterward ask where they expected the next shot to travel. Record observed behavior separately from proposed changes.
+
+For performance runs log platform, browser, viewport, input, active effects, frame pacing, time under load, missed steps and thermal or battery symptoms where observable. A short desktop trial cannot verify sustained mobile performance.
+
+## Evidence Format
+
+| Item | Required record |
+|---|---|
+| Context | Date, build or commit, test IDs, platform, viewport and input |
+| Reproduction | Starting fixture, tuning revision, action sequence, seat and clock conditions |
+| Finding | Expected result, observed result and status |
+| Follow-up | Evidence location, limitations, related Q number and next check |
+
+Write results to the existing tracker. Keep this matrix as the specification.

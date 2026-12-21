@@ -1,0 +1,196 @@
+# Progress Tracker
+
+Update after each [build-plan item](build-plan.md). Keep evidence separate from requirements and proposals. This is the home of the decision log and the next action.
+
+---
+
+## Current Status
+
+| Field | Status |
+|---|---|
+| Current phase | Phase 1, browser-based core prototype. 1 of 6 phase items verified. |
+| Last completed | 01 Fixed arena and horizontal movement, 2026-12-21 |
+| In progress | None. Stopped at the item 01 boundary. |
+| Next | 02 Sweep and moving blocker |
+| Blocked | No current blocker. Q02 and Q03 need trial values in item 02. |
+| Target | One repeatable offline Player vs AI duel in a desktop browser |
+| Evidence | [Item 01 tests and browser checks](#device-qa-log). The initial workspace contained planning documents only, without Git metadata or a game build. |
+
+## How to Update
+
+1. Check off an item only with the [Definition of Done](code-standards.md) and relevant [test evidence](test-plan.md). Record date, change reference, environment, actual checks and limitations.
+2. Update the current phase, in-progress work, next item and concrete blockers. Preserve earlier evidence.
+3. Move answered questions to the decisions log with rationale and affected files. Record temporary tuning separately from final product decisions.
+4. Update the [UI registry](ui-registry.md) when views change. Record dependency pins only after checking the actual manifest and lockfile.
+
+## Pinned Versions
+
+See [library docs](library-docs.md) for the local workflow. Tool versions below distinguish local observations from manifest pins.
+
+| Package or tool | Version | Evidence |
+|---|---|---|
+| Node.js and npm | 24.11.1 and 11.6.2 locally | Windows 10, Node 24+ in manifest for direct TypeScript tests |
+| Phaser, TypeScript and Vite | 4.3.0, 7.1.2 and 8.4.5 | Exact manifest and lockfile pins, clean install, type check, build and preview |
+| Testing and lint tools | Built-in Node tests, @types/node 24.19.5 | Playwright CLI externally for browser QA. No linter configured. |
+| Colyseus, PostgreSQL and Capacitor | Deferred | Revisit during their build phases |
+
+---
+
+## Progress
+
+### Phase 1 — Browser-Based Core Prototype
+
+- [x] 01 Fixed arena and horizontal movement
+- [ ] 02 Sweep and moving blocker
+- [ ] 03 One projectile and three outcomes
+- [ ] 04 Countdown, results and reset
+- [ ] 05 Rule-based opponent
+- [ ] 06 Repeatable browser duel
+
+### Phase 2 — Improved Combat Systems
+
+- [ ] 07 Reusable heroes, abilities and cooldowns
+- [ ] 08 AI decisions and blocker configuration
+- [ ] 09 Combat feedback and regression suite
+
+### Phase 3 — Cross-Platform Improvements
+
+- [ ] 10 Controls, settings and responsive layout
+- [ ] 11 Performance and sustained device profiling
+- [ ] 12 Web delivery and compatibility checks
+
+### Phase 4 — Online Classic PvP
+
+- [ ] 13 Authoritative private room and readiness
+- [ ] 14 Synchronization and perspective validation
+- [ ] 15 Recovery, policy and mutual rematch
+
+### Phase 5 — Progression and Content
+
+- [ ] 16 Profiles and persistent inventory
+- [ ] 17 Original heroes, unlocks and equipment
+- [ ] 18 Map themes and balance review
+
+### Phase 6 — Ranked Multiplayer
+
+- [ ] 19 Ranked rules and matchmaking
+- [ ] 20 Validated history, rating and standings
+
+### Phase 7 — App Packaging and Release Preparation
+
+- [ ] 21 Android packaging and cross-play
+- [ ] 22 Release review and maintenance
+
+## Module Status
+
+| Area | First phase | Status |
+|---|---|---|
+| Arena and horizontal movement | 1 | Item 01 verified with stationary rival and two viewing seats |
+| Aim, blocker, projectile and results | 1 | Specified, unbuilt |
+| Simple rule-based opponent and match interface | 1 | Specified, unbuilt |
+| Multiple abilities, cooldowns and expanded AI | 2 | Planned |
+| Responsive controls and web deployment | 3 | Planned |
+| Authoritative Classic rooms | 4 | Planned |
+| Persistent heroes, profiles, inventory and loadouts | 5 | Planned |
+| Ranked and standings | 6 | Planned |
+| Android package | 7 | Planned, earlier trial possible |
+
+## Decisions Made During Planning
+
+| Basis | Decision | Reason | Owner document |
+|---|---|---|---|
+| Brief | Original 2D hero duel, fixed full arena, horizontal-only movement and local hero below | Keep timing and anticipation central | [Overview](project-overview.md) |
+| Brief | Automatic constant-rate angular sweep, timed release and a moving blocker that intercepts ordinary shots | Preserve the primary skill challenge | [Combat](combat-systems.md) |
+| Brief | Both heroes and blocker move during countdown. No early attacks, damage or cooldown costs. | Permit positioning before combat | [Combat](combat-systems.md) |
+| Brief | Browser and offline AI first using Phaser, TypeScript and Vite | Learn with a playable local loop | [Build plan](build-plan.md) |
+| Brief | Share combat rules with one future authoritative online state | Maintain agreement across player perspectives | [Architecture](architecture.md) |
+| Reference interpretation | Treat screenshot layout as visual guidance. No approved economy, brand, timer or slot count. | Preserve original content and open decisions | [Design](../design.md) |
+
+## Decisions Made During Build
+
+### 2026-12-21 · Repository setup
+
+The project uses **Mirror Match — 2D River Duel** as a working title in the README and browser tab, based on [the GitHub repository](https://github.com/Leobert-0/mirror-match). Q19 remains open for final branding. The empty remote designated `main` as its default branch and had no separate development branch. The initial import covers item 01 only.
+
+### 2026-12-21 · Item 01 · 0.1.0
+
+These are reversible trials. The Q entries below remain open for balance and product review.
+
+| Trial | Choice and reason | Location |
+|---|---|---|
+| Q01 | 1280 × 720 world, centered spawns at y 544 and 176, channel including banks y 280–440. Radius 42 plus track inset 26 keeps each body and its label visible. Speed 360 units/s. | `src/content/training.ts`, `src/core/arena.ts` |
+| Q05 | Hold ← or →. Both together, release, blur or changing seats returns to neutral. V or Switch seat changes the local controller for testing. | `src/input/keyboard.ts`, `src/ui/KeyboardHints.ts` |
+| Q13 | 120 steps/s for 3 units per step. Cap each frame at 12 steps to prevent runaway catch-up. Record excess whole steps and retain fractions. | `src/client/fixed-clock.ts`, `tests/fixed-clock.test.ts` |
+| Q33 | Reflect y only for seat B. Both views keep screen right positive and share one set of positions. | `src/client/projection.ts`, `tests/projection.test.ts` |
+| Q19–20 | Replaceable knight and mage silhouettes with labels on a grassland river. No final identity or theme selected. | [Original art and prompts](../src/assets/README.md), [registry](ui-registry.md) |
+
+---
+
+## Open Questions
+
+**How to read the final column.** “Trial” means an implementation needs a temporary value or rule by that item. It can proceed using the proposed default. “Later” and “Optional” do not block the MVP. No default below is a confirmed balance value or release policy.
+
+### Combat and prototype decisions
+
+| ID | To decide | Why it matters | Proposed starting point | MVP impact |
+|---|---|---|---|---|
+| Q01 | Arena geometry, spawns, hitboxes and movement speed | Reach, dodge space and control clearance | Symmetric tracks, equal bodies, centered spawns and configurable movement | Trial 01 |
+| Q02 | Sweep speed, angular limits, initial direction and phase | Reaction window and reachable targets | Symmetric forward arc, constant rate and repeatable starts. Test edge reach. | Trial 02 |
+| Q03 | Blocker body, path, speed and initial position | Frequency and fairness of openings | One constant-speed reversing body with visible bounds | Trial 02 |
+| Q04 | Health, damage, projectile dimensions, speed and lifetime | Duel length, readability and missed collisions | Equal placeholder stats, straight ordinary shot, bounded travel and multiple hits to win | Trial 03 |
+| Q05 | Keyboard defaults and repeated input | Learnability and accidental casts | Try left/right arrows and Space, one cast per fresh press. Expose bindings later. | Trial 01 and 03 |
+| Q06 | Countdown duration, early sweep and held keys | Opening fairness | Visible short count, early sweep, retain movement and discard locked presses | Trial 04 |
+| Q07 | Wind-up, sampling and cancellation | Match the guide at release | Instant first shot. Later sample delayed attacks at release and define cancellation costs. | Later 07 |
+| Q08 | Aim under stun, death and special statuses | Predictable recovery | Continue sweep while stunned, reject casts and hide guide on elimination | Later 07 |
+| Q09 | Ability count, ultimate and targeting by skill | Controls and kit identity | Start with one. Explore three regular abilities plus an ultimate and explicit self-target exceptions. | Later 07 |
+| Q10 | Basic attack, mana, energy or cooldown-only play | Input load and pacing | No separate basic attack or resources in the prototype. Try cooldowns first. | Later 07 |
+| Q11 | Projectile versus projectile interaction | Interception complexity | Let ordinary shots pass each other | Trial 03 |
+| Q12 | Hero attributes, damage formulas and stacking | Balance and loadout predictability | Flat starter damage, later test documented modifier order and caps | Trial 03, revisit 17 |
+| Q13 | Simulation step and overload policy | Fairness across rendering speeds | Test fixed steps and bounded catch-up. Select rates from measured behavior. | Trial 01 |
+| Q14 | AI response delay, error and difficulty tiers | Winnability and learning | Predictable strafing with imperfect timing. Tune difficulty after playtests. | Trial 05 |
+| Q15 | Grazing and simultaneous targets for one shot | Consistent registration | Count tangent contact. Resolve earliest valid hit, exact tie to blocker. | Trial 03 |
+| Q16 | Simultaneous elimination | Prevent order-dependent winner | Treat both lethal hits within one step as a draw for testing | Trial 04 |
+| Q17 | Match duration and timeout | Stalling and tie rules | No time limit initially. Decide timeout result before showing a match clock. | Optional |
+| Q18 | Offline pause and interrupted sessions | Safe return after backgrounding | Clear inputs, suspend offline clock and resume explicitly | Trial 06 |
+
+### Product and future decisions
+
+| ID | To decide | Why it matters | Proposed starting point | MVP impact |
+|---|---|---|---|---|
+| Q19 | Final title and visual direction | Identity and production cost | Use descriptive labels and original shapes. Compare stylized sprites, pixel art and cartoon studies. | Later, before branding |
+| Q20 | Starting roster and common or unique skills | Content and matchup coverage | Two distinct placeholders now. Add heroes only after the shared kit works. | Later 17 |
+| Q21 | Map mechanics and blocker durability | Competitive consistency | Preserve geometry across themes and use a persistent blocker | Later 18 |
+| Q22 | Exact touch layout and device support | Visibility and multitouch reach | Left pad, right tiles, reserved strip when needed. Test on real devices. | Later 10 |
+| Q23 | Equipment slots, stacking and passive limits | Build variety versus readability | Data-driven slots with explicit compatibility and duplicate rules | Later 17 |
+| Q24 | Acquisition, unlocks and ownership | Progression and fairness | Prototype earned unlocks only after ownership validation exists | Later 17 |
+| Q25 | Ranked equipment | Avoid permanent power advantages | Evaluate normalization before restricted pools or mode-specific rules | Later 19 |
+| Q26 | Accounts, privacy and recovery | Saved identity and cross-device use | No account for offline play. Define minimal identity before persistent services. | Later 13–16 |
+| Q27 | Network rates, acceptable latency and cast timing | Prevent disagreement between guide and release | Measure server-step acceptance under delay before deciding prediction or compensation | Later 14 |
+| Q28 | Disconnects, leaving, inactivity, cancellation and room loss | Fair recovery and settlement | Verified reconnect if possible. No unsupported result or automatic penalty. | Later 15 |
+| Q29 | Public pairing, matchmaking, ranks and rating formula | Queue quality and competitive trust | Private Classic first. Evaluate rating approaches against recorded test outcomes. | Later 15 and 19 |
+| Q30 | Currencies, monetization and purchases | Economy and player trust | Leave commercial flows absent pending a product decision | Optional |
+| Q31 | Rewards, seasons, abandonment penalties and resets | Fair incentives and dispute handling | Defer until ranked validation is stable | Optional |
+| Q32 | Languages, mobile packaging date and possible iOS | Localization and QA effort | Keep labels adaptable. Test Android after mobile web stabilizes. | Later 10 and 21 |
+| Q33 | Seat projection and coordinate units | Consistent motion and mirrored feedback | Try vertical reflection only and preserve screen x for both players | Trial 01 |
+
+## Device QA Log
+
+### 2026-12-21 · Item 01 · local build 0.1.0
+
+Windows 10 x64, Node 24.11.1, npm 11.6.2. `npm ci` installed 22 packages. `npm ls --depth=0` matched the pins. `npm run typecheck` passed. `npm test` passed 8/8. `npm run build` passed and produced `dist/`. Vite warned about the single 1,553.42 kB minified JS chunk (414.96 kB gzip). Both PNGs total about 4.05 MB. Revisit asset and engine costs during profiling. No lint script exists.
+
+Browser checks used Playwright CLI with synthetic keyboard and mouse input on Windows. Chrome 159 ran the development server and production preview. Firefox 159 ran production preview. Both were headless desktop sessions. Reviewed screenshots and measured rendered label centers in the canvas. See [reproduction steps](test-plan.md#reproducing-item-01).
+
+| Check | Observed result |
+|---|---|
+| T01 · pass | Both seats reached x 68 and 1212 under continued input, stayed on their own y and left the rival still. Release, opposite keys and simulated window blur stopped motion. Chrome screenshots 350 ms apart matched after mid-track release. |
+| T02 · pass for current arena | Both browsers fit 1280 × 720, 960 × 540, 1440 × 640, 800 × 600 and 640 × 360, including changes while moving. At 800 × 600 a collapsing margin initially gave 675 px document height. The flow-root fix restored 600 px with 75 px margins. Chrome also verified a separate control strip at 640 × 320, 540 × 300 and 480 × 320 after detecting overlap at small sizes. |
+| T03 · pass for item 01 | Switching while holding right put the knight above at x 1212 and the mage below at 640. Fresh right moved the mage right. Click switched back. Unit tests preserved world state and reflected only the diagonal marker's vertical displacement. Repeat with a live shot in item 03. |
+| Movement timing | At 15, 30, 60, 144 Hz and irregular frame intervals the same step-indexed inputs gave exactly 120 steps and x 820 in one second. A simulated 1 s stall ran 12 steps and dropped 108 without replay. Full combat timing is untested. |
+| Recovery smoke check | Chrome with the hero PNG deliberately blocked showed Retry after loader retries. Restoring the request and clicking Retry opened the knight view again. Full interruption testing remains in item 06. |
+
+No physical device, mobile, other OS, multiplayer, deployment or later combat checks performed. These checks preceded the first Git commit.
+
+## Notes
+
+Do not import completion history, dependency versions, deployment status or tests from unrelated projects. Keep reference art separate from original runtime assets.

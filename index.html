@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Mirror Match — 2D River Duel</title>
+  </head>
+  <body>
+    <main id="arena" aria-label="River arena" aria-describedby="controls"></main>
+    <div id="controls" hidden>
+      <div class="movement">
+        <kbd id="left" aria-label="Left arrow">←</kbd>
+        <kbd id="right" aria-label="Right arrow">→</kbd>
+        Move
+      </div>
+      <button id="swap" type="button"><kbd></kbd>Switch seat</button>
+      <span id="identity" role="status"></span>
+    </div>
+    <p id="error" role="alert" hidden>Arena unavailable. <a href="">Retry</a></p>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
