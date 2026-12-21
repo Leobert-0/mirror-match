@@ -1,4 +1,10 @@
-# Item 01 placeholder art
+# Arena placeholder art
+
+## Item 02 · shield.svg
+
+Original SVG authored directly for this project on 2026-12-21. A stepped bronze rim surrounds a wooden shield. `BlockerView` draws the wake separately and sizes the shield from the configured diameter. The arrow is original Phaser geometry in `AimGuide`. Neither uses external artwork.
+
+## Item 01 · river and heroes
 
 Generated for this project on 2026-12-21 using the built-in OpenAI image generation tool. Both inputs were text only. No reference screenshot, character or external asset was supplied. The originals are replaceable presentation assets. Gameplay bounds live in `src/content/training.ts`.
 

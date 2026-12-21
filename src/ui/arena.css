@@ -43,7 +43,7 @@ a { color: var(--primary); }
   padding: .38em;
 }
 
-@media (max-height: 359px), (max-width: 639px) {
+@media (max-height: 479px), (max-width: 853px) {
   #arena { height: calc(100vh - 52px); }
   #controls { bottom: 6px; }
 }

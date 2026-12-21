@@ -32,7 +32,7 @@ export function createPositions(arena: Arena): Positions {
   return { A: { ...spawn.A }, B: { ...spawn.B } }
 }
 
-// Movement is the only step in item 01. Each hero stays on its spawn line.
+// Each hero stays on its spawn line.
 export function moveHero(
   arena: Arena, positions: Positions, seat: Seat, direction: Movement, stepSec: number,
 ): void {

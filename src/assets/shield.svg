@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="108" height="108" shape-rendering="crispEdges">
+  <!-- Stepped bronze rim around a floating wooden shield. -->
+  <path fill="#20142a" d="M13 0h10v1h3v2h3v2h2v2h2v3h2v3h1v10h-1v3h-2v3h-2v2h-2v2h-3v2h-3v1H13v-1h-3v-2H7v-2H5v-2H3v-3H1v-3H0V13h1v-3h2V7h2V5h2V3h3V1h3z"/>
+  <circle cx="18" cy="18" r="16.5" fill="#9d4621"/>
+  <circle cx="18" cy="17" r="15.5" fill="#ffb53b"/>
+  <path fill="#fff4ad" d="M12 3h12v2H12zM8 5h4v2H8zM6 7h2v3H6zM3 12h2v8H3zM28 8h2v3h-2zM30 12h2v4h-2z"/>
+  <circle cx="18" cy="18" r="13" fill="#301a27"/>
+  <circle cx="18" cy="18" r="11.5" fill="#874022"/>
+  <path fill="#cd6f31" d="M8 13h2v8H8zM12 9h3v17h-3zM17 7h3v20h-3zM22 9h2v17h-2zM26 13h2v7h-2z"/>
+  <path fill="#522634" d="M9 15h2v8H9zM25 14h2v8h-2zM16 24h4v5h-4z"/>
+  <path fill="#211a32" d="M16 8h4v2h4v1h3v9h-2v4h-3v2h-2v2h-4v-2h-2v-2h-3v-4H9v-9h3v-1h4z"/>
+  <path fill="#ffba35" d="M16 10h4v2h5v7h-2v4h-3v2h-4v-2h-3v-4h-2v-7h5z"/>
+  <path fill="#ffef8b" d="M16 10h2v15h-2v-2h-3v-4h-2v-7h5z"/>
+  <path fill="#a5371d" d="M16 13h4v1h3v4h-2v3h-2v2h-2v-2h-2v-3h-2v-4h3z"/>
+  <path fill="#ff6034" d="M16 13h2v9h-1v-1h-2v-3h-2v-4h3z"/>
+  <path fill="#fff2bb" d="M17 15h2v4h-2zM16 16h4v2h-4z"/>
+  <path fill="#4c2934" d="M17 2h2v2h-2zM17 31h2v2h-2zM3 17h2v2H3zM31 17h2v2h-2z"/>
+</svg>

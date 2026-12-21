@@ -1,6 +1,8 @@
-import type { Arena } from '../core/arena.ts'
+import type { DuelRules } from '../core/duel.ts'
 
-// Item 01 tuning experiment (Q01, Q13). Dimensions are world units.
+// Trial settings (Q01–Q03, Q13). Dimensions are world units.
+const radPerDegree = Math.PI / 180
+
 export const trainingArena = {
   width: 1280,
   height: 720,
@@ -9,6 +11,23 @@ export const trainingArena = {
   spawn: { A: { x: 640, y: 544 }, B: { x: 640, y: 176 } },
   radius: 42,
   speedUnitsPerSec: 360,
-} as const satisfies Arena
+  sweep: {
+    minRad: -76 * radPerDegree,
+    maxRad: 76 * radPerDegree,
+    speedRadPerSec: 76 * radPerDegree,
+    startRad: 0,
+    direction: 1,
+    launchOffset: 74,
+  },
+  blocker: {
+    minX: 80,
+    maxX: 1200,
+    startX: 360,
+    direction: 1,
+    speedUnitsPerSec: 210,
+    y: 360,
+    radius: 36,
+  },
+} as const satisfies DuelRules
 
 export const timing = { stepsPerSec: 120, maxStepsPerFrame: 12 } as const
