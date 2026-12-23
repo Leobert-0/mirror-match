@@ -31,7 +31,7 @@ canvas { display: block; }
 #error { top: 45%; padding: 16px; }
 a { color: var(--primary); }
 
-#controls:not([hidden]), .movement, button, kbd {
+#controls:not([hidden]), .movement, .skill, button, kbd:not([hidden]) {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -40,7 +40,7 @@ a { color: var(--primary); }
 #controls {
   bottom: calc(50% - var(--control-offset));
   font-size: clamp(12px, min(1.4vw, 2.5vh), 18px);
-  padding: .38em;
+  padding: .26em;
 }
 
 @media (max-height: 479px), (max-width: 853px) {
@@ -48,12 +48,15 @@ a { color: var(--primary); }
   #controls { bottom: 6px; }
 }
 
-.movement, button {
+.movement, .skill, button {
   padding: .25em .8em;
   gap: .55em;
 }
 
-.movement::after {
+#fire { width: auto; padding: 0 .55em; background: var(--local); }
+#fire.pressed { background: var(--primary); }
+
+.movement::after, .skill::after {
   content: "";
   height: 1.35em;
   width: 1px;

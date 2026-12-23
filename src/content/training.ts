@@ -1,6 +1,6 @@
 import type { DuelRules } from '../core/duel.ts'
 
-// Trial settings (Q01–Q03, Q13). Dimensions are world units.
+// Trial settings (Q01–Q04, Q12–13). Dimensions are world units.
 const radPerDegree = Math.PI / 180
 
 export const trainingArena = {
@@ -11,6 +11,8 @@ export const trainingArena = {
   spawn: { A: { x: 640, y: 544 }, B: { x: 640, y: 176 } },
   radius: 42,
   speedUnitsPerSec: 360,
+  maxHp: 100,
+  bolt: { speedUnitsPerSec: 600, radius: 11, damage: 25, range: 1250, lifetimeSec: 2.2 },
   sweep: {
     minRad: -76 * radPerDegree,
     maxRad: 76 * radPerDegree,

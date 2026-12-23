@@ -14,6 +14,10 @@ Generated for this project on 2026-12-21 using the built-in OpenAI image generat
 
 > Create an original 16:9 widescreen full-bleed 2D RPG pixel art game level background, a sunny woodland river clearing for a duel. Environment ONLY, no characters, no interface, no lettering. Overhead 3/4 straight-down gameplay camera with NO horizon, NO perspective vanishing point. Exact layout, three horizontal stripes: upper 38% is a large flat sunlit grassy meadow clear all the way from left to right; middle 24% is a perfectly horizontal, straight blue river running edge to edge across the exact center; lower 38% is another equally broad sunlit grassy meadow. A mossy stone and dark cut-earth bank with thin bright foam runs the length of the waterline. Keep water open, luminous turquoise edges into a beautiful saturated azure blue center with clusters of small sparkling pixel ripples, a couple tiny lily pads at the margins. At the very TOP and BOTTOM edges only, frame with lush layered deep teal and emerald broadleaf treetop canopies, wildflowers, ferns, fallen ancient mossy stone shrine ruins, and a few pink flowering bushes in the corners. Keep the grassy playing lanes extremely open and clean across the entire width on both sides of the river with soft grassy texture, sparse little yellow and white flowers, gentle dappled patches of sunlight and leaf shadows. No objects in the two open lawns. Crisp distinctly visible chunky square pixels, cohesive handmade detailed 16-bit fantasy adventure tileset, beautiful deliberate pixel clusters, rich cool shadow palette and warm yellow-green grass, joyful, vibrant, charming. No bridge or paths, no buildings, no people, no creatures, no sprites, no symbols, no UI, no border. Wide landscape 16:9.
 
+## Item 03 effects
+
+The bolt, segmented tail, impact marks and HP plates are original Phaser primitives drawn in `ProjectileView.ts`, `ImpactView.ts` and `HeroStatus.ts`. No additional art files are required.
+
 ## heroes.png
 
 1774 × 887, transparent, two 887 × 887 frames. Frame 0 represents seat A and frame 1 seat B. The origins in `HeroView.ts` account for their asymmetric silhouettes. Prompt used

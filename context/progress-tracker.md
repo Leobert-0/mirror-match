@@ -8,11 +8,11 @@ Update after each [build-plan item](build-plan.md). Keep evidence separate from 
 
 | Field | Status |
 |---|---|
-| Current phase | Phase 1, browser-based core prototype. 2 of 6 phase items verified. |
-| Last completed | 02 Sweep and moving blocker, 2026-12-21 |
-| In progress | None. Stopped at the item 02 boundary. |
-| Next | 03 One projectile and three outcomes |
-| Blocked | No current blocker. Choose provisional projectile and damage settings in item 03. |
+| Current phase | Phase 1, browser-based core prototype. 3 of 6 phase items verified. |
+| Last completed | 03 One projectile and three outcomes, 2026-12-23 |
+| In progress | None. Stopped at the item 03 boundary. |
+| Next | 04 Countdown, results and reset |
+| Blocked | No current blocker. Trial countdown and double elimination in item 04. |
 | Target | One repeatable offline Player vs AI duel in a desktop browser |
 | Evidence | [Tests and desktop browser checks](#device-qa-log). The initial workspace contained planning documents only, without Git metadata or a game build. |
 
@@ -42,7 +42,7 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 
 - [x] 01 Fixed arena and horizontal movement
 - [x] 02 Sweep and moving blocker
-- [ ] 03 One projectile and three outcomes
+- [x] 03 One projectile and three outcomes
 - [ ] 04 Countdown, results and reset
 - [ ] 05 Rule-based opponent
 - [ ] 06 Repeatable browser duel
@@ -86,8 +86,8 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 | Area | First phase | Status |
 |---|---|---|
 | Arena and horizontal movement | 1 | Item 01 verified with stationary rival and two viewing seats |
-| Automatic sweep and moving blocker | 1 | Item 02 verified in the movement fixture. Interception pending. |
-| Projectile and results | 1 | Specified, unbuilt |
+| Automatic sweep and moving blocker | 1 | Item 02 verified, interception checked in item 03. |
+| Projectile and results | 1 | Item 03 verified with both seats. Countdown, results and replay pending. |
 | Simple rule-based opponent and match interface | 1 | Specified, unbuilt |
 | Multiple abilities, cooldowns and expanded AI | 2 | Planned |
 | Responsive controls and web deployment | 3 | Planned |
@@ -108,6 +108,12 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 | Reference interpretation | Treat screenshot layout as visual guidance. No approved economy, brand, timer or slot count. | Preserve original content and open decisions | [Design](../design.md) |
 
 ## Decisions Made During Build
+
+### 2026-12-23 · Item 03 · provisional tuning
+
+- **Q04, Q12.** 100 HP each, 25 flat damage per hit. A radius 11 bolt travels at 600 units/s, giving roughly 0.4 s to a centered hit. Range 1250 covers the far diagonal. Retire at the first of range, lifetime 2.2 s or center leaving the arena. Values in `src/content/training.ts` remain trials.
+- **Q05.** Space fires once per fresh press with no cooldown. Consume the press at the next step after motion and existing contacts. Focused Switch seat keeps native keyboard activation. Changing seats clears pending input.
+- **Q11, Q15.** Bolts pass through each other. Earliest contact wins, including tangency and the last valid instant. An exact tie favors the shield. HP stops at zero. Clear live shots, hide the arrow and use page reload to retry until item 04.
 
 ### 2026-12-21 · Item 02 · provisional tuning
 
@@ -181,6 +187,21 @@ These are reversible trials. The Q entries below remain open for balance and pro
 | Q33 | Seat projection and coordinate units | Consistent motion and mirrored feedback | Try vertical reflection only and preserve screen x for both players | Trial 01 |
 
 ## Device QA Log
+
+### 2026-12-23 · Item 03 · local build based on 457e1fb
+
+Windows, Node 24.11.1, npm 11.6.2. Baseline 15/15 passed. Final `npm run typecheck`, `npm test` (27/27) and `npm run build` passed. Vite still warns about the JS chunk (1,561.09 kB, 417.90 kB gzip). No lint script or dependency changes. See [reproduction](test-plan.md#reproducing-item-03) and [rule tests](../tests/projectiles.test.ts).
+
+| Check | Observed result |
+|---|---|
+| T03, T05 | Both seats released along the guide after movement, including just before, at and after a turn. Swapping during angled flight preserved horizontal direction and reflected vertical travel. |
+| T06 | Identical step-indexed actions at 15, 30, 60, 144 Hz and irregular pacing produced identical state, HP and event logs after 120 steps. |
+| T07, T08 | Clear hit took 25 HP once. Late shield entry blocked without damage. Early crossing let the shot hit. Expiry, exit and short range retired silently. |
+| T19 | Moving hero, track stop, mid-step shield turn, tangent, near miss, overlap, exact tie and opposing shots passed. A tangent at range 294 initially missed across fixed steps. Corrected numerical tolerance and retained a regression with range 293.999 as the miss. |
+| Browser | Headless desktop Chromium 159 and Firefox 159 via external Playwright on production preview. Controlled animation frames for hit, block, angled miss, seat swap, held Space and zero HP at 1280 × 720. Verified grayscale Firefox and reduced motion without tails. Normal Chromium frames checked segmented tail, Tab focus, Space on the seat button and mouse seat switch. |
+| Layout | Chromium checked 1280 × 720, 854 × 480, 800 × 600, 640 × 360, 480 × 320 and 1440 × 640. Minimum measured gap from lower HP plate to controls was 8.9 CSS px at 854 × 480. |
+
+No physical or mobile device checks. This active fixture has no countdown, official result, replay or AI.
 
 ### 2026-12-21 · Item 02 · local build based on ad0dca9
 

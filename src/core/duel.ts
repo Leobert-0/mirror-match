@@ -1,9 +1,12 @@
 import { createPositions, moveHero, type Arena, type Movement, type Seat } from './arena.ts'
+import { advanceShots, type Bolt, type Shot, type ShotEvent } from './projectiles.ts'
 
 type Sign = -1 | 1
 type Motion = Readonly<{ value: number; direction: Sign }>
 
 export interface DuelRules extends Arena {
+  readonly maxHp: number
+  readonly bolt: Bolt
   readonly sweep: {
     readonly minRad: number
     readonly maxRad: number
@@ -50,6 +53,12 @@ function reflect(value: number, direction: Sign, travel: number, min: number, ma
 
 export function createDuel(rules: DuelRules) {
   const positions = createPositions(rules)
+  const { maxHp, bolt } = rules
+  if (![maxHp, bolt.damage].every(Number.isSafeInteger) ||
+      ![maxHp, bolt.damage, bolt.speedUnitsPerSec, bolt.radius, bolt.range, bolt.lifetimeSec]
+        .every(n => Number.isFinite(n) && n > 0)) {
+    throw new RangeError('Invalid health or bolt settings')
+  }
   const { sweep, blocker } = rules
   validateMotion(sweep.minRad, sweep.maxRad, sweep.startRad, sweep.speedRadPerSec, sweep.direction)
   validateMotion(blocker.minX, blocker.maxX, blocker.startX, blocker.speedUnitsPerSec, blocker.direction)
@@ -66,8 +75,10 @@ export function createDuel(rules: DuelRules) {
   }
 
   const startSweep = () => reflect(sweep.startRad, sweep.direction, 0, sweep.minRad, sweep.maxRad)
+  const shots: Shot[] = []
   return {
-    positions,
+    positions, shots, nextShotId: 1,
+    hp: { A: maxHp, B: maxHp },
     sweeps: { A: startSweep(), B: startSweep() },
     blocker: reflect(blocker.startX, blocker.direction, 0, blocker.minX, blocker.maxX),
   }
@@ -75,8 +86,15 @@ export function createDuel(rules: DuelRules) {
 
 export type Duel = ReturnType<typeof createDuel>
 
-export function stepDuel(rules: DuelRules, duel: Duel, seat: Seat, movement: Movement, stepSec: number) {
+export function canFire(duel: Duel) {
+  return duel.hp.A > 0 && duel.hp.B > 0
+}
+
+export function stepDuel(
+  rules: DuelRules, duel: Duel, seat: Seat, movement: Movement, stepSec: number, fire = false,
+): ShotEvent[] {
   if (!Number.isFinite(stepSec) || stepSec <= 0) throw new RangeError('Invalid duel step')
+  const previous = { positions: { ...duel.positions }, blocker: duel.blocker }
   moveHero(rules, duel.positions, seat, movement, stepSec)
   const { sweep, blocker } = rules
   for (const id of ['A', 'B'] as const) {
@@ -86,9 +104,20 @@ export function stepDuel(rules: DuelRules, duel: Duel, seat: Seat, movement: Mov
   }
   duel.blocker = reflect(duel.blocker.value, duel.blocker.direction,
     blocker.speedUnitsPerSec * stepSec, blocker.minX, blocker.maxX)
+
+  const events = advanceShots(rules, duel, previous, stepSec)
+  if (!canFire(duel)) {
+    duel.shots.length = 0
+  } else if (fire) {
+    const pose = launchPose(rules, duel, seat)
+    const id = duel.nextShotId++
+    duel.shots.push({ ...rules.bolt, ...pose, id, owner: seat, position: pose.origin, ageSec: 0 })
+    events.push({ kind: 'launch', id, owner: seat, point: pose.origin })
+  }
+  return events
 }
 
-// One world-space sample for the guide and, in item 03, projectile release.
+// One world-space sample for the guide and projectile release.
 export function launchPose(rules: DuelRules, duel: Duel, seat: Seat) {
   const { x, y } = duel.positions[seat]
   const forward = seat === 'A' ? -1 : 1

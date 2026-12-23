@@ -22,7 +22,8 @@ export function AimGuide(scene: Scene) {
   guide.fillStyle(ink).fillCircle(0, 0, 9)
   guide.lineStyle(3, cyan).strokeCircle(0, 0, 5)
 
-  return (origin: Point, direction: Point) => {
+  return (origin: Point, direction: Point, visible: boolean) => {
+    guide.setVisible(visible)
     guide.setPosition(origin.x, origin.y)
     guide.setRotation(Math.atan2(direction.x, -direction.y))
   }

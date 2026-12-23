@@ -63,6 +63,8 @@ The sweep rate describes rotation. Projectile speed describes distance traveled 
 
 ### Ordinary shot
 
+**Item 03 trial.** Both seats share the instant bolt in `src/content/training.ts`. A fresh press fires once, without a resource, cooldown or wind-up. Both heroes must have positive HP. Ordinary shots pass through one another. Tangent contact and contact exactly at the travel limit count. The blocker wins an exact tie. See [trial values](progress-tracker.md#decisions-made-during-build).
+
 | Stage | Rule |
 |---|---|
 | Validate | Check match, owner, phase, living state, skill membership, availability and any cost. AI uses this same check. |

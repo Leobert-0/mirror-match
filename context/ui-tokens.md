@@ -21,7 +21,7 @@ The [design study](../design.md) owns the candidate palette, type, spacing and c
 
 No CSS framework or generation pipeline is required for the first prototype. Use the same source for the few values the prototype needs.
 
-Item 01 uses `src/ui/tokens.ts` for the shared palette. `main.ts` exposes it as CSS variables for `src/ui/arena.css`. The local and rival label colors reuse the cyan and coral design values with upright text and a local ring. These provisional accents do not indicate an available ability or an incoming hit.
+The prototype uses `src/ui/tokens.ts` for the shared palette. `main.ts` exposes it as CSS variables for `src/ui/arena.css`. Item 03 uses local cyan and rival coral for identity and bolt ownership. Solid pointed cores distinguish bolts from the open guide. The HP strip uses health and track, paired with a numeric value.
 
 ## Colour Usage Guide
 
