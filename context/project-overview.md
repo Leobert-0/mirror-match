@@ -78,7 +78,7 @@ Future heroes combine configurable attributes and skills. Three regular skills p
 
 ## Pages
 
-Screen IDs link the [interface rules](ui-rules.md) and [component registry](ui-registry.md). Several IDs can share a scene. The table describes planned screens. Item 01 opens directly into a G-02 movement fixture at the local root URL. Menu navigation remains deferred.
+Screen IDs link the [interface rules](ui-rules.md) and [component registry](ui-registry.md). Several IDs can share a scene. The table describes planned screens. Item 04 opens with a single Play action, then G-01 through G-03. The second seat remains manually controlled through this item. Mode selection and other menu destinations remain deferred.
 
 | ID | Screen | First use | Purpose |
 |---|---|---|---|

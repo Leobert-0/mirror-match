@@ -8,11 +8,11 @@ Update after each [build-plan item](build-plan.md). Keep evidence separate from 
 
 | Field | Status |
 |---|---|
-| Current phase | Phase 1, browser-based core prototype. 3 of 6 phase items verified. |
-| Last completed | 03 One projectile and three outcomes, 2026-12-23 |
-| In progress | None. Stopped at the item 03 boundary. |
-| Next | 04 Countdown, results and reset |
-| Blocked | No current blocker. Trial countdown and double elimination in item 04. |
+| Current phase | Phase 1, browser-based core prototype. 4 of 6 phase items verified. |
+| Last completed | 04 Countdown, results and reset, 2026-12-23 |
+| In progress | None. Stopped at the item 04 boundary. |
+| Next | 05 Rule-based opponent |
+| Blocked | No current blocker. Trial AI decision timing and error in item 05. |
 | Target | One repeatable offline Player vs AI duel in a desktop browser |
 | Evidence | [Tests and desktop browser checks](#device-qa-log). The initial workspace contained planning documents only, without Git metadata or a game build. |
 
@@ -43,7 +43,7 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 - [x] 01 Fixed arena and horizontal movement
 - [x] 02 Sweep and moving blocker
 - [x] 03 One projectile and three outcomes
-- [ ] 04 Countdown, results and reset
+- [x] 04 Countdown, results and reset
 - [ ] 05 Rule-based opponent
 - [ ] 06 Repeatable browser duel
 
@@ -87,8 +87,8 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 |---|---|---|
 | Arena and horizontal movement | 1 | Item 01 verified with stationary rival and two viewing seats |
 | Automatic sweep and moving blocker | 1 | Item 02 verified, interception checked in item 03. |
-| Projectile and results | 1 | Item 03 verified with both seats. Countdown, results and replay pending. |
-| Simple rule-based opponent and match interface | 1 | Specified, unbuilt |
+| Projectile and results | 1 | Item 03 projectile and item 04 results verified for both seats. |
+| Simple rule-based opponent and match interface | 1 | Play, loading, countdown and replay verified. Second seat remains manually controlled until item 05. |
 | Multiple abilities, cooldowns and expanded AI | 2 | Planned |
 | Responsive controls and web deployment | 3 | Planned |
 | Authoritative Classic rooms | 4 | Planned |
@@ -108,6 +108,12 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 | Reference interpretation | Treat screenshot layout as visual guidance. No approved economy, brand, timer or slot count. | Preserve original content and open decisions | [Design](../design.md) |
 
 ## Decisions Made During Build
+
+### 2026-12-23 · Item 04 · provisional match rules
+
+- **Q06.** Three seconds (360 steps) for positioning. Both heroes, both sweeps and the shield advance immediately. Discard locked presses at capture and reject attacks on all countdown steps. Movement continues across activation. FIGHT! marks the first second of active play.
+- **Q16.** Resolve all shots in the lethal step. If neither hero survives, seal a draw. Freeze combat for the 0.6 s ending interval and throughout results. The result is shared, with local text determined by seat.
+- **Replay.** Retain the selected viewing seat for testing. Reuse loaded resources, clear input and impact marks, replace the accumulator and create fresh duel state. No match timer, AI or cooldowns yet.
 
 ### 2026-12-23 · Item 03 · provisional tuning
 
@@ -187,6 +193,20 @@ These are reversible trials. The Q entries below remain open for balance and pro
 | Q33 | Seat projection and coordinate units | Consistent motion and mirrored feedback | Try vertical reflection only and preserve screen x for both players | Trial 01 |
 
 ## Device QA Log
+
+### 2026-12-23 · Item 04 · local build based on 7551c41
+
+Windows, Node 24.11.1 and npm 11.6.2. Item 03 baseline passed 27/27. Final `npm run typecheck`, `npm test` (32/32) and `npm run build` passed. Existing Vite chunk warning remains (1,563.54 kB JS, 418.72 kB gzip). No lint script or dependency changes. See [match tests](../tests/match.test.ts) and [manual checks](test-plan.md#reproducing-item-04).
+
+| Check | Observed result |
+|---|---|
+| T09–T11, T18 | Simultaneous opposite movement, continuous aim and shield motion, no shots through step 360, first fresh shot on step 361. No deferred cast at 15, 60 or 144 Hz. |
+| T12–T13 | Both winners tested with an opposing shot still in flight. Terminal HP and the sealed result survived later inputs. Switching seat changed VICTORY to DEFEAT. |
+| T20 | Reversing shot order preserved DRAW. Fresh duel state restored. Chromium also showed DRAW on both seats using a test-only browser response that mirrored the same action to both controllers. The production controller remains single-seat. |
+| Browser loop | Playwright, headless desktop Chromium 159 and Firefox 159, production preview at 1280 × 720 with controlled animation frames. Four rounds and three replays per browser, alternating winners. Checked held Space, button release requests, HP, lock, replay and seat projection. |
+| Loading and layout | Initial controls appeared one frame before the arena. Kept loading visible until the first scene update, then verified the first countdown frame in both browsers. Chromium with normal frame pacing checked 480 × 320, 854 × 480 and 640 × 360, Tab/Enter, movement during countdown, activation, click, resize, delayed shield load, forced load failure and Retry. |
+
+Physical devices, mobile and later AI or cooldown resets remain untested.
 
 ### 2026-12-23 · Item 03 · local build based on 457e1fb
 

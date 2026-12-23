@@ -1,7 +1,7 @@
 import type { Movement, Seat } from '../core/arena.ts'
 import { keys } from '../input/keyboard.ts'
 
-export function KeyboardHints(swap: () => void) {
+export function KeyboardHints(swap: () => void, requestFire: () => void) {
   const controls = document.querySelector<HTMLElement>('#controls')!
   const swapButton = document.querySelector<HTMLButtonElement>('#swap')!
   const identity = document.querySelector<HTMLElement>('#identity')!
@@ -9,6 +9,11 @@ export function KeyboardHints(swap: () => void) {
   const right = document.querySelector<HTMLElement>('#right')!
   const fire = document.querySelector<HTMLElement>('#fire')!
   const action = document.querySelector<HTMLElement>('#action')!
+  const skill = document.querySelector<HTMLButtonElement>('.skill')!
+  function clickFire(event: MouseEvent) {
+    if (event.detail > 0) skill.blur()
+    requestFire()
+  }
   function clickSwap(event: MouseEvent) {
     if (event.detail > 0) swapButton.blur()
     swap()
@@ -17,9 +22,12 @@ export function KeyboardHints(swap: () => void) {
   swapButton.querySelector('kbd')!.textContent = keys.swap.toUpperCase()
   swapButton.setAttribute('aria-keyshortcuts', keys.swap)
   swapButton.addEventListener('click', clickSwap)
-  controls.hidden = false
+  skill.addEventListener('click', clickFire)
 
   return {
+    show() {
+      controls.hidden = false
+    },
     place(canvasHeight: number) {
       controls.style.setProperty('--control-offset', `${canvasHeight * 0.49}px`)
     },
@@ -27,12 +35,12 @@ export function KeyboardHints(swap: () => void) {
       const hero = viewer === 'A' ? 'knight' : 'mage'
       identity.textContent = `Seat ${viewer}. You control the ${hero} on the lower bank.`
     },
-    showFire(pressed: boolean, available: boolean) {
+    showFire(pressed: boolean, available: boolean, finished: boolean) {
       fire.classList.toggle('pressed', pressed && available)
-      const label = available ? 'Fire' : 'Reload page to retry'
+      const label = available ? 'Fire · Ready' : finished ? 'Finished' : 'Locked'
       if (action.textContent !== label) {
         action.textContent = label
-        fire.hidden = !available
+        skill.disabled = !available
       }
     },
     showMovement(direction: Movement) {
@@ -43,6 +51,7 @@ export function KeyboardHints(swap: () => void) {
     },
     destroy() {
       swapButton.removeEventListener('click', clickSwap)
+      skill.removeEventListener('click', clickFire)
       this.showMovement(0)
       controls.hidden = true
     },

@@ -4,9 +4,11 @@ import heroesUrl from '../assets/heroes.png'
 import blockerUrl from '../assets/shield.svg?no-inline'
 import { trainingArena as arena, timing } from '../content/training.ts'
 import type { Seat } from '../core/arena.ts'
-import { canFire, createDuel, launchPose, stepDuel, type Duel } from '../core/duel.ts'
+import { launchPose } from '../core/duel.ts'
+import { createMatch, type Match } from '../core/match.ts'
 import { bindKeyboard } from '../input/keyboard.ts'
 import { KeyboardHints } from '../ui/KeyboardHints.ts'
+import { MatchPanels } from '../ui/MatchPanels.ts'
 import { createClock } from './fixed-clock.ts'
 import { HeroView } from './HeroView.ts'
 import { AimGuide } from './AimGuide.ts'
@@ -23,18 +25,20 @@ export class ArenaView extends Scene {
   }
 
   create() {
-    let duel: Duel
+    const loading = document.querySelector<HTMLElement>('#loading')!
+    let match: Match
     try {
       if (!['river', 'heroes', 'blocker'].every(key => this.textures.exists(key))) {
         throw new Error('Required arena texture failed to load')
       }
-      duel = createDuel(arena)
+      match = createMatch(arena, timing)
     } catch (error) {
       console.error('Arena initialization failed', error)
+      loading.hidden = true
       document.querySelector<HTMLElement>('#error')!.hidden = false
       return
     }
-    const clock = createClock(timing.stepsPerSec, timing.maxStepsPerFrame)
+    let clock = createClock(timing.stepsPerSec, timing.maxStepsPerFrame)
     let viewer: Seat = 'A'
     this.add.image(0, 0, 'river').setOrigin(0).setDisplaySize(arena.width, arena.height)
     const blocker = BlockerView(this, arena.blocker.radius)
@@ -42,8 +46,17 @@ export class ArenaView extends Scene {
     const guide = AimGuide(this)
     const projectiles = ProjectileView(this, arena.height)
     const impacts = ImpactView(this, arena.width, arena.height)
-    const keyboard = bindKeyboard(swapSeat)
-    const hints = KeyboardHints(swapSeat)
+    const keyboard = bindKeyboard(swapSeat, () => match.phase.kind === 'active')
+    const hints = KeyboardHints(swapSeat, keyboard.requestFire)
+    const panels = MatchPanels(replay)
+
+    function replay() {
+      if (match.phase.kind !== 'results') return
+      keyboard.clear()
+      impacts.clear()
+      match = createMatch(arena, timing)
+      clock = createClock(timing.stepsPerSec, timing.maxStepsPerFrame)
+    }
 
     function swapSeat() {
       keyboard.clear()
@@ -51,35 +64,45 @@ export class ArenaView extends Scene {
       hints.showSeat(viewer)
     }
 
-    const resize = () => hints.place(this.scale.displaySize.height)
+    const resize = () => {
+      hints.place(this.scale.displaySize.height)
+      panels.place(this.scale.displaySize.height)
+    }
     resize()
     hints.showSeat(viewer)
     this.scale.on(Scale.Events.RESIZE, resize)
 
     const update = (_time: number, deltaMs: number) => {
       const direction = keyboard.direction()
-      clock.advance(deltaMs, stepSec => {
-        const events = stepDuel(arena, duel, viewer, direction, stepSec, keyboard.takeFire())
+      clock.advance(deltaMs, () => {
+        const events = match.advance({ [viewer]: { movement: direction, fire: keyboard.takeFire() } })
         events.forEach(impacts.show)
       })
-      const active = canFire(duel)
+      const { duel, phase } = match
+      const finished = phase.kind === 'ending' || phase.kind === 'results'
       const body = { x: duel.blocker.value, y: arena.blocker.y }
       blocker(project(body, viewer, arena.height), duel.blocker.direction)
       heroes.A(project(duel.positions.A, viewer, arena.height), viewer, duel.hp.A)
       heroes.B(project(duel.positions.B, viewer, arena.height), viewer, duel.hp.B)
       const pose = launchPose(arena, duel, viewer)
-      guide(project(pose.origin, viewer, arena.height), projectDirection(pose.direction, viewer), active)
+      guide(project(pose.origin, viewer, arena.height), projectDirection(pose.direction, viewer), !finished)
       projectiles(duel.shots, viewer)
       impacts.update(viewer, deltaMs)
-      hints.showMovement(direction)
-      hints.showFire(keyboard.firing(), active)
+      hints.showMovement(finished ? 0 : direction)
+      hints.showFire(keyboard.firing(), phase.kind === 'active', finished)
+      panels.show(match, viewer)
     }
+    this.events.once(Scenes.Events.UPDATE, () => {
+      loading.hidden = true
+      hints.show()
+    })
     this.events.on(Scenes.Events.UPDATE, update)
     this.events.once(Scenes.Events.SHUTDOWN, () => {
       this.events.off(Scenes.Events.UPDATE, update)
       this.scale.off(Scale.Events.RESIZE, resize)
       keyboard.destroy()
       hints.destroy()
+      panels.destroy()
     })
   }
 }

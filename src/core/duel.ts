@@ -90,14 +90,23 @@ export function canFire(duel: Duel) {
   return duel.hp.A > 0 && duel.hp.B > 0
 }
 
+export type Actions = Partial<Record<Seat, Readonly<{ movement: Movement; fire?: boolean }>>>
+
+// Single-controller shortcut for isolated motion and projectile fixtures.
 export function stepDuel(
   rules: DuelRules, duel: Duel, seat: Seat, movement: Movement, stepSec: number, fire = false,
 ): ShotEvent[] {
+  return advanceDuel(rules, duel, { [seat]: { movement, fire } }, stepSec, true)
+}
+
+export function advanceDuel(
+  rules: DuelRules, duel: Duel, actions: Actions, stepSec: number, active: boolean,
+): ShotEvent[] {
   if (!Number.isFinite(stepSec) || stepSec <= 0) throw new RangeError('Invalid duel step')
   const previous = { positions: { ...duel.positions }, blocker: duel.blocker }
-  moveHero(rules, duel.positions, seat, movement, stepSec)
   const { sweep, blocker } = rules
   for (const id of ['A', 'B'] as const) {
+    moveHero(rules, duel.positions, id, actions[id]?.movement ?? 0, stepSec)
     const aim = duel.sweeps[id]
     duel.sweeps[id] = reflect(aim.value, aim.direction,
       sweep.speedRadPerSec * stepSec, sweep.minRad, sweep.maxRad)
@@ -105,10 +114,14 @@ export function stepDuel(
   duel.blocker = reflect(duel.blocker.value, duel.blocker.direction,
     blocker.speedUnitsPerSec * stepSec, blocker.minX, blocker.maxX)
 
+  if (!active) return []
   const events = advanceShots(rules, duel, previous, stepSec)
   if (!canFire(duel)) {
     duel.shots.length = 0
-  } else if (fire) {
+    return events
+  }
+  for (const seat of ['A', 'B'] as const) {
+    if (!actions[seat]?.fire) continue
     const pose = launchPose(rules, duel, seat)
     const id = duel.nextShotId++
     duel.shots.push({ ...rules.bolt, ...pose, id, owner: seat, position: pose.origin, ageSec: 0 })

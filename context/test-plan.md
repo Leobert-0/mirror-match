@@ -14,6 +14,8 @@ Use this alongside the [build plan](build-plan.md). All entries are planned acce
 
 ## Test Fixtures
 
+From item 04 onward, choose Play before the earlier browser checks. Movement starts during countdown. Wait for Fire to become ready before shooting. The countdown is part of elapsed game time.
+
 | Fixture | Setup | Isolates |
 |---|---|---|
 | Clear crossing | Align stationary heroes and send an ordinary bolt straight across while the obstacle passes elsewhere. | Aim, single hit and damage |
@@ -47,7 +49,15 @@ Use constructed fixture values independent of release balance. A strictly center
 2. Open the arena and leave both heroes centered. Hold Space as the arrow points straight up with the shield well away. Expect one solid bolt, one Hit mark and 75 rival HP. Release before firing again. Mouse movement cannot steer a bolt.
 3. For a repeatable block, reload and leave both heroes centered. Around 12 seconds of game time the shield approaches center from the left together with the arrow. Fire just before the arrow reaches vertical. Expect a white fan and Blocked with unchanged HP.
 4. Fire at a wide angle with the shield elsewhere and press V during flight. The bolt now heads toward the lower bank, with horizontal travel unchanged. A miss leaves no mark or HP change. Repeat while walking and at the track ends. Check HP clearance at 854 × 480 and 640 × 360.
-5. Try the same actions in grayscale with reduced motion. Check Tab then Space activates the focused seat button only. Click the canvas before firing. Four clear hits to one hero should leave 0 HP and hide the guide. Reload to retry.
+5. Try the same actions in grayscale with reduced motion. Tab to Switch seat, then check Space activates that button only. Click the canvas before firing. Four clear hits to one hero should leave 0 HP and hide the guide. Choose Play Again to retry.
+
+### Reproducing item 04
+
+1. Run `npm test`. [Match tests](../tests/match.test.ts) supply actions for both seats, compare the last locked step to the first legal release and reverse the order of simultaneous lethal shots.
+2. Choose Play. Move with the arrow keys, switch seats with V and move again during the count. Hold Space across activation. Confirm Locked becomes Fire · Ready, movement continues, the shield and sweep keep their positions and no shot appears. Release and press again to fire.
+3. For an easy result, start with both heroes centered. Fire straight up around 4, 6, 8 and 10 seconds from the beginning of countdown. Confirm each clear hit takes 25 HP. At zero, try moving or firing. Expect frozen combat, then VICTORY. Press V to see DEFEAT for the other seat.
+4. Choose Play Again. Confirm the current seat stays below with 100 HP each, centered heroes, initial sweep and shield, locked skill and a fresh countdown. Play three consecutive replays and check for duplicate actions. Repeat from the opposite seat.
+5. Block the shield SVG request in browser tools before Play. Confirm the loading state leads to Retry without starting combat. Restore the request, retry and start normally.
 
 ## Core Acceptance Matrix
 

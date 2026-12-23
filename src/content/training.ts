@@ -32,4 +32,6 @@ export const trainingArena = {
   },
 } as const satisfies DuelRules
 
-export const timing = { stepsPerSec: 120, maxStepsPerFrame: 12 } as const
+export const timing = {
+  stepsPerSec: 120, maxStepsPerFrame: 12, countdownSec: 3, endingSec: 0.6,
+} as const
