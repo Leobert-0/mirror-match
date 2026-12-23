@@ -136,6 +136,10 @@ An action carries movement and optionally one zero-based slot. The keyboard, til
 
 [Combat audio](../src/client/combat-audio.ts) owns one optional Web Audio context for the game. Attempt to unlock on a user gesture. Skip cues until running. Stop active voices on mute, interruption, replay and scene cleanup. Destroy the context with the game. Simulation never waits for audio.
 
+**Item 10.** Each direction and skill uses [pointer capture](../src/input/pointer.ts) on an HTML button. Hold movement from pointer down. Submit a ready skill on release inside its original tile. Dragging out, cancellation or lost capture disarms that press. Ignore the subsequent pointer click and retain native keyboard activation. Combine held keyboard and pad directions before resolving opposite inputs to neutral. Both input paths use the same pending skill slot. Resize, interruption, seat change and replay clear held and pending input.
+
+The settings dialog pauses live offline play through the existing interruption path. The [preferences adapter](../src/client/preferences.ts) validates the versioned local record before applying it. The panel edits a draft. Save updates the live bindings, effects level and display options even when storage is blocked. The scene reads the system and local motion preferences together. Touch layout reserves space before Phaser fits the field. Compact health plates and Miss labels share one projected anchor.
+
 ### Order within a step
 
 1. If terminal, refuse further combat writes. Resolve readiness and the countdown boundary from the authoritative clock. Discard cast edges captured while disabled.

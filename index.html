@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Mirror Match — 2D River Duel</title>
   </head>
@@ -20,6 +20,13 @@
         <button class="primary" type="button" id="play">Play</button>
       </div>
       <div class="hero-preview"><span>You · Knight</span></div>
+      <button id="settings" type="button" aria-label="Settings" title="Settings" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M3 7h4m6 0h8M3 17h9m6 0h3"/>
+          <circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>
+        </svg>
+        <span>Settings</span>
+      </button>
       <button id="sound" type="button" aria-label="Sound effects" aria-pressed="true">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
           <path fill="currentColor" stroke="none" d="M2 8h5l6-5v18l-6-5H2z"/>
@@ -28,6 +35,31 @@
         </svg>
       </button>
     </section>
+    <dialog id="preferences" aria-labelledby="settings-title">
+      <form>
+        <header><h2 id="settings-title">Settings</h2><button type="button" id="cancel" aria-label="Close settings">×</button></header>
+        <div class="options">
+          <fieldset>
+            <legend>Keyboard</legend>
+            <div id="bindings"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Sound &amp; display</legend>
+            <label for="volume">Effects volume <output for="volume"></output></label>
+            <input id="volume" type="range" min="0" max="100"/>
+            <label><input type="checkbox" id="reduced"/>Reduce motion</label>
+            <label><input type="checkbox" id="contrast"/>Dim scenery</label>
+          </fieldset>
+        </div>
+        <p id="conflict" role="alert"></p>
+        <footer>
+          <button type="button" id="reset">Reset defaults</button>
+          <button type="submit" class="primary" id="save">Save</button>
+        </footer>
+      </form>
+    </dialog>
+    <div id="storage-warning" role="status"></div>
+    <p id="rotate" role="status">Turn your device sideways to play</p>
     <p id="loading" role="status" hidden>Loading arena…</p>
     <main id="arena" aria-label="River arena" aria-describedby="controls">
       <div id="phase" role="status"></div>
@@ -42,9 +74,9 @@
         <button class="primary" id="resume" type="button">Resume</button>
       </section>
       <div class="movement">
-        <kbd id="left" aria-label="Left arrow">←</kbd>
-        <kbd id="right" aria-label="Right arrow">→</kbd>
-        Move
+        <button id="left" type="button" aria-label="Move left"><kbd></kbd><span>←</span></button>
+        <button id="right" type="button" aria-label="Move right"><kbd></kbd><span>→</span></button>
+        <span>Move</span>
       </div>
       <div id="skills"></div>
       <template id="skill-template">
@@ -58,7 +90,7 @@
           <span class="state"></span>
         </button>
       </template>
-      <button id="swap" type="button"><kbd></kbd>Switch seat</button>
+      <button id="swap" type="button"><kbd></kbd><span>Switch seat</span></button>
       <span id="identity" role="status"></span>
     </div>
     <p id="error" role="alert" hidden>Arena unavailable. <a href="">Retry</a></p>

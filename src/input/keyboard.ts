@@ -1,6 +1,5 @@
 import type { Movement } from '../core/arena.ts'
-
-export const keys = { left: 'ArrowLeft', right: 'ArrowRight', skills: [' ', 'f'], swap: 'v' } as const
+import type { Bindings } from './bindings.ts'
 
 export function movement(left: boolean, right: boolean): Movement {
   if (left === right) return 0
@@ -8,7 +7,7 @@ export function movement(left: boolean, right: boolean): Movement {
 }
 
 export function bindKeyboard(
-  onSwap: () => void, ready: (slot: number) => boolean, paused: () => boolean,
+  keys: Bindings, onSwap: () => void, ready: (slot: number) => boolean, paused: () => boolean,
 ) {
   const held = new Set<string>()
   let pending: number | undefined
@@ -27,13 +26,14 @@ export function bindKeyboard(
   }
 
   function keyDown(event: KeyboardEvent) {
+    if (event.target instanceof Element && event.target.closest('dialog, input, select, textarea, [contenteditable]')) return
     if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return
     const key = normalize(event.key)
     if (event.target instanceof HTMLButtonElement && (key === ' ' || key === 'Enter')) {
       if (event.repeat) event.preventDefault()
       return
     }
-    const slot = keys.skills.findIndex(binding => binding === key)
+    const slot = [keys.primary, keys.secondary].findIndex(binding => binding === key)
     if (key !== keys.left && key !== keys.right && key !== keys.swap && slot < 0) return
     event.preventDefault()
     if (paused() || event.repeat || held.has(key)) return
@@ -48,7 +48,8 @@ export function bindKeyboard(
   window.addEventListener('keydown', keyDown)
   window.addEventListener('keyup', keyUp)
   return {
-    direction: () => movement(held.has(keys.left), held.has(keys.right)),
+    direction: (left: boolean, right: boolean) =>
+      movement(left || held.has(keys.left), right || held.has(keys.right)),
     firing: (slot: number) => pending === slot,
     requestSkill,
     takeSkill() {

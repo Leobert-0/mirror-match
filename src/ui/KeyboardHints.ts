@@ -1,7 +1,8 @@
 import type { Movement, Seat } from '../core/arena.ts'
-import { keys } from '../input/keyboard.ts'
 import type { DuelRules } from '../core/duel.ts'
 import type { Match } from '../core/match.ts'
+import { keyLabel, type Bindings } from '../input/bindings.ts'
+import { MovePad } from './MovePad.ts'
 import { SkillTile } from './SkillTile.ts'
 
 export function KeyboardHints(
@@ -10,20 +11,30 @@ export function KeyboardHints(
   const controls = document.querySelector<HTMLElement>('#controls')!
   const swapButton = document.querySelector<HTMLButtonElement>('#swap')!
   const identity = document.querySelector<HTMLElement>('#identity')!
-  const left = document.querySelector<HTMLElement>('#left')!
-  const right = document.querySelector<HTMLElement>('#right')!
+  const left = document.querySelector<HTMLButtonElement>('#left')!
+  const right = document.querySelector<HTMLButtonElement>('#right')!
   const skills = document.querySelector<HTMLElement>('#skills')!
-  const tiles = keys.skills.map((key, slot) => SkillTile(skills, key, () => requestSkill(slot)))
+  const tiles = [SkillTile(skills, () => requestSkill(0)), SkillTile(skills, () => requestSkill(1))] as const
+  const padLeft = MovePad(left)
+  const padRight = MovePad(right)
   function clickSwap(event: MouseEvent) {
     if (event.detail > 0) swapButton.blur()
     swap()
   }
   let shown: Movement = 0
-  swapButton.querySelector('kbd')!.textContent = keys.swap.toUpperCase()
-  swapButton.setAttribute('aria-keyshortcuts', keys.swap)
+
   swapButton.addEventListener('click', clickSwap)
 
   return {
+    padLeft, padRight,
+    setKeys(keys: Bindings) {
+      for (const [button, key] of [[left, keys.left], [right, keys.right], [swapButton, keys.swap]] as const) {
+        button.querySelector('kbd')!.textContent = keyLabel(key)
+        button.setAttribute('aria-keyshortcuts', key === ' ' ? 'Space' : key)
+      }
+      tiles[0].setKey(keys.primary)
+      tiles[1].setKey(keys.secondary)
+    },
     show() {
       controls.hidden = false
     },
@@ -44,6 +55,8 @@ export function KeyboardHints(
       })
     },
     cancelPress() {
+      padLeft.clear()
+      padRight.clear()
       tiles.forEach(tile => tile.cancelPress())
     },
     showMovement(direction: Movement) {
@@ -54,6 +67,8 @@ export function KeyboardHints(
     },
     destroy() {
       swapButton.removeEventListener('click', clickSwap)
+      padLeft.destroy()
+      padRight.destroy()
       tiles.forEach(tile => tile.destroy())
       this.showMovement(0)
       controls.hidden = true

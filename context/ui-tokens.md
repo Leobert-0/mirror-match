@@ -46,6 +46,8 @@ The prototype uses `src/ui/tokens.ts` for the shared palette. `main.ts` exposes 
 | `impact.block` | `colors.text` | Short lateral spray where the shot ended |
 | `impact.hit` | `colors.rival` | Cross and actual HP lost |
 
+The compact arena enlarges the health plates up to 1.7× and clamps their centers inside the field. Dim scenery draws the river at 48% opacity over the backing. Actors, guides, HP and shots keep their original opacity.
+
 ## Typography Utilities
 
 | Role | Front matter | Use |
@@ -66,7 +68,7 @@ Keep numbers upright in screen space. Size plates for the longest supported stri
 | `spacing.xl` | Separation between action group and hero summary |
 | `rounded.sm`, `rounded.md`, `rounded.pill` | Tile, card and horizontal movement pad respectively |
 | `inset.safe` | Device safe area plus the relevant content gap on each edge |
-| `target.touch` | Proposed minimum 48 CSS pixels per touch dimension. Check on devices and expand where needed. |
+| `target.touch` | Item 10 trial uses at least 48 CSS pixels per arena touch dimension with a 72 px lower strip plus safe insets. Physical checks pending. |
 | `edge.keyline` | Proposed two display pixels with scaling review over bright surfaces |
 
 ### Z-index scale

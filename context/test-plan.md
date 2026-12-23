@@ -101,6 +101,14 @@ Use constructed fixture values independent of release balance. A strictly center
 4. Wait for two hits on the knight at steps 1412 and 1417. Check separate labels and 30 HP. At 5 HP check the ! warning. The final hit should show only 5 HP lost. Check DEFEAT, switch seats for VICTORY and replay with fresh HP and no stale labels. Click Play Again and check the first Space reaches Bolt. Repeat the item 08 victory timings on both routes.
 5. Repeat with sound muted before Play, grayscale and reduced motion. Compare HP, skill labels and result. Expect static marks, no launch pulse or moving recovery strip and no sound. Toggle sound by keyboard and mouse. Check that audio start failure still allows play.
 
+### Reproducing item 10
+
+1. Run `npm test`. [Control tests](../tests/controls.test.ts) cover independent owners, cancellation, plate bounds, invalid bindings and unavailable storage. Serve a production build. Record device, OS, browser, viewport, orientation and input type. Repeat T16 and T23 on a physical mobile browser before signing off.
+2. Open Settings. Assign F to Move left while F is still the second skill. Expect a conflict and disabled Save. Try A, D, J, K and Q in action order, lower effects volume and check both display options. Save and reload. Check the HUD, movement, both skills and seat change. Verify Reset defaults followed by Escape preserves the changes. Save a reset during play, resume and check the original keys. With storage blocked, expect a warning and working controls for this visit.
+3. T16 — Check both local seats at both ends. Keep health, guide, incoming shots and shield visible. Try 480 × 320, 844 × 390 and 1280 × 720. Lengthen Move to Move left or right and Switch seat to Switch viewing seat. Check focus, status text and safe areas. Open the menu in portrait, select Play and rotate to landscape. Countdown must wait for Resume.
+4. T23 — On desktop hold a movement key and click a skill, then hold a direction button and use a skill key. On touch hold left, tap Bolt and the second skill with another finger. Only the selected skill should start recovery on each tap. Hold through unlock and verify a fresh press is required. Drag a skill press off the button. Check movement continues and that skill stays ready.
+5. Cancel movement, change seats, resize, rotate and interrupt with active contacts. Repeat each separately. Expect neutral movement and no deferred cast. Resume explicitly after interruption or portrait. Repeat from the opposite seat and after Play Again. Check that mute persists before repeating the quiet item 09 fixture.
+
 ## Core Acceptance Matrix
 
 | ID | Exercise | Expected evidence |

@@ -9,6 +9,7 @@ import { createFeedback } from './combat-feedback.ts'
 import { createTrainingMatch } from './training-match.ts'
 import { bindKeyboard } from '../input/keyboard.ts'
 import { KeyboardHints } from '../ui/KeyboardHints.ts'
+import type { Settings } from '../ui/SettingsPanel.ts'
 import { MatchPanels } from '../ui/MatchPanels.ts'
 import { createClock } from './fixed-clock.ts'
 import { HeroView } from './HeroView.ts'
@@ -23,10 +24,13 @@ export class ArenaView extends Scene {
 
   private readonly audio: CombatAudio
 
-  constructor(arena: DuelRules, audio: CombatAudio) {
+  private readonly settings: Settings
+
+  constructor(arena: DuelRules, audio: CombatAudio, settings: Settings) {
     super('arena')
     this.arena = arena
     this.audio = audio
+    this.settings = settings
   }
 
   preload() {
@@ -36,7 +40,9 @@ export class ArenaView extends Scene {
   }
 
   create() {
-    const { arena, audio } = this
+    const { arena, audio, settings } = this
+    const { value, button, dialog } = settings
+    const portrait = window.matchMedia('(orientation: portrait)')
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     const loading = document.querySelector<HTMLElement>('#loading')!
     let training: ReturnType<typeof createTrainingMatch>
@@ -52,7 +58,7 @@ export class ArenaView extends Scene {
       return
     }
     let clock = createClock(timing.stepsPerSec, timing.maxStepsPerFrame)
-    this.add.image(0, 0, 'river').setOrigin(0).setDisplaySize(arena.width, arena.height)
+    const scenery = this.add.image(0, 0, 'river').setOrigin(0).setDisplaySize(arena.width, arena.height)
     const blocker = BlockerView(this, arena.blocker.radius)
     const heroes = {
       A: HeroView(this, 'A', arena.heroes.A),
@@ -63,16 +69,25 @@ export class ArenaView extends Scene {
     const impacts = ImpactView(this, arena.width, arena.height, arena.blocker.y)
     let feedback = createFeedback(impacts.show, audio.play)
     const ready = (slot: number) => training.match.skillState(training.viewer, slot).kind === 'ready'
-    const keyboard = bindKeyboard(swapSeat, ready, () => clock.paused)
+    const keyboard = bindKeyboard(value.keys, swapSeat, ready, () => clock.paused || dialog.open || portrait.matches)
     const hints = KeyboardHints(arena, timing.stepsPerSec, swapSeat, keyboard.requestSkill)
     const panels = MatchPanels(replay, resume)
 
+    function clearInput() {
+      keyboard.clear()
+      hints.cancelPress()
+    }
+
+    function applySettings() {
+      hints.setKeys(value.keys)
+      scenery.setAlpha(value.contrast ? 0.48 : 1)
+    }
+
     function interrupt() {
       audio.stop()
-      keyboard.clear()
+      clearInput()
       const phase = training.match.phase.kind
       if (clock.paused || phase === 'ending' || phase === 'results') return
-      hints.cancelPress()
       clock.pause()
       panels.setPaused(true)
     }
@@ -82,16 +97,16 @@ export class ArenaView extends Scene {
     }
 
     function resume() {
-      if (!clock.paused || document.hidden) return
-      keyboard.clear()
+      if (!clock.paused || document.hidden || portrait.matches || dialog.open) return
+      clearInput()
       audio.unlock()
       clock.resume()
       panels.setPaused(false)
     }
 
     function replay() {
-      if (training.match.phase.kind !== 'results') return
-      keyboard.clear()
+      if (training.match.phase.kind !== 'results' || portrait.matches || dialog.open) return
+      clearInput()
       impacts.clear()
       audio.stop()
       audio.unlock()
@@ -101,24 +116,36 @@ export class ArenaView extends Scene {
     }
 
     function swapSeat() {
-      if (clock.paused) return
-      keyboard.clear()
+      if (clock.paused || dialog.open || portrait.matches) return
+      clearInput()
       hints.showSeat(training.swapSeat())
     }
 
+    function viewportChanged() {
+      if (portrait.matches) interrupt()
+      else clearInput()
+    }
+    let plateScale = 1
     const resize = () => {
-      hints.place(this.scale.displaySize.height)
-      panels.place(this.scale.displaySize.height)
+      const height = this.scale.displaySize.height
+      plateScale = height < 480 ? Math.min(1.7, 560 / height) : 1
+      hints.place(height)
+      panels.place(height)
     }
     resize()
+    applySettings()
+    button.addEventListener('click', interrupt, true)
+    dialog.addEventListener('close', applySettings)
+    window.addEventListener('resize', viewportChanged)
     hints.showSeat(training.viewer)
     this.scale.on(Scale.Events.RESIZE, resize)
     window.addEventListener('blur', interrupt)
     document.addEventListener('visibilitychange', visibilityChanged)
-    if (document.hidden || !document.hasFocus()) interrupt()
+    if (document.hidden || !document.hasFocus() || portrait.matches) interrupt()
 
     const update = (_time: number, deltaMs: number) => {
-      const direction = keyboard.direction()
+      const direction = keyboard.direction(hints.padLeft.held, hints.padRight.held)
+      const minimal = reduced.matches || value.reduced
       const elapsedMs = clock.advance(deltaMs, () => {
         const events = training.advance({ movement: direction, slot: keyboard.takeSkill() })
         feedback(training.match, training.viewer, events)
@@ -128,12 +155,12 @@ export class ArenaView extends Scene {
       const finished = phase.kind === 'ending' || phase.kind === 'results'
       const body = { x: duel.blocker.value, y: arena.blocker.y }
       blocker(project(body, viewer, arena.height), duel.blocker.direction)
-      heroes.A(project(duel.positions.A, viewer, arena.height), viewer, duel.hp.A, elapsedMs, reduced.matches)
-      heroes.B(project(duel.positions.B, viewer, arena.height), viewer, duel.hp.B, elapsedMs, reduced.matches)
+      heroes.A(project(duel.positions.A, viewer, arena.height), viewer, duel.hp.A, elapsedMs, minimal, plateScale)
+      heroes.B(project(duel.positions.B, viewer, arena.height), viewer, duel.hp.B, elapsedMs, minimal, plateScale)
       const pose = launchPose(arena, duel, viewer)
       guide(project(pose.origin, viewer, arena.height), projectDirection(pose.direction, viewer), !finished)
-      projectiles(duel.shots, viewer)
-      impacts.update(viewer, duel.positions, elapsedMs, reduced.matches)
+      projectiles(duel.shots, viewer, minimal)
+      impacts.update(viewer, duel.positions, elapsedMs, minimal, plateScale)
       hints.showMovement(finished ? 0 : direction)
       hints.showSkills(match, viewer, keyboard.firing, finished)
       panels.show(match, viewer)
@@ -148,6 +175,9 @@ export class ArenaView extends Scene {
       this.events.off(Scenes.Events.UPDATE, showArena)
       this.events.off(Scenes.Events.UPDATE, update)
       this.scale.off(Scale.Events.RESIZE, resize)
+      button.removeEventListener('click', interrupt, true)
+      dialog.removeEventListener('close', applySettings)
+      window.removeEventListener('resize', viewportChanged)
       window.removeEventListener('blur', interrupt)
       document.removeEventListener('visibilitychange', visibilityChanged)
       audio.stop()

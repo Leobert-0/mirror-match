@@ -8,11 +8,11 @@ Update after each [build-plan item](build-plan.md). Keep evidence separate from 
 
 | Field | Status |
 |---|---|
-| Current phase | Phase 2 complete. Phase 3 is next. |
+| Current phase | Phase 3, cross-platform improvements. |
 | Last completed | 09 Combat feedback and regression suite, 2026-12-23 |
-| In progress | None. |
-| Next | Phase 3, item 10 Controls, settings and responsive layout |
-| Blocked | No current blocker. Combat tuning remains provisional. |
+| In progress | 10 Controls, settings and responsive layout. Desktop and emulated checks passed. |
+| Next | Run [T16 and T23](test-plan.md#reproducing-item-10) on physical mobile browsers for both seats. |
+| Blocked | No physical mobile browser connected for item 10 acceptance. |
 | Target | Keep movement and casting usable together across desktop and mobile layouts |
 | Evidence | [Tests and desktop browser checks](#device-qa-log). The initial workspace contained planning documents only, without Git metadata or a game build. |
 
@@ -91,7 +91,7 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 | Simple rule-based opponent and match interface | 1 | Items 05–06 verified with Player vs AI, both outcomes, replay and desktop interruption recovery. |
 | Multiple abilities, cooldowns and expanded AI | 2 | Items 07–08 verified with both kits, cooldowns, dodges and timed attacks on two shield routes. |
 | Combat feedback | 2 | Item 09 verified with damage, blocks, misses, cooldowns, low HP, optional sound and reduced motion. |
-| Responsive controls and web deployment | 3 | Planned |
+| Responsive controls and web deployment | 3 | Item 10 controls and settings implemented. Physical mobile verification pending. Deployment remains planned. |
 | Authoritative Classic rooms | 4 | Planned |
 | Persistent heroes, profiles, inventory and loadouts | 5 | Planned |
 | Ranked and standings | 6 | Planned |
@@ -109,6 +109,12 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 | Reference interpretation | Treat screenshot layout as visual guidance. No approved economy, brand, timer or slot count. | Preserve original content and open decisions | [Design](../design.md) |
 
 ## Decisions Made During Build
+
+### 2026-12-23 · Item 10 · controls and preferences trial
+
+- **Q05.** Retain arrow keys, Space, F and V by default. Let each action use one distinct arrow, letter, digit or Space. Save the full set together. Opening Settings during a duel pauses play. After saving or canceling, resume with fresh input.
+- **Q22.** On coarse-pointer screens reserve 72 CSS pixels plus safe insets below the field. Use hold buttons on the left and release a ready skill on the right. Leaving the pressed button cancels that contact. Try a landscape prompt and explicit resume after portrait. Keep compact HP plates inside both edges.
+- Store only preferences locally. Effects are the only audio channel, so use one volume control. Zero mutes the game across reloads. Allow additional reduced motion and dim scenery. Use session settings if the browser prevents saving. Music and quality presets remain deferred.
 
 ### 2026-12-23 · Item 09 · combat feedback
 
@@ -186,7 +192,7 @@ These are reversible trials. The Q entries below remain open for balance and pro
 | Q02 | Sweep speed, angular limits, initial direction and phase | Reaction window and reachable targets | Symmetric forward arc, constant rate and repeatable starts. Test edge reach. | Trial 02 |
 | Q03 | Blocker body, path, speed and initial position | Frequency and fairness of openings | One constant-speed reversing body with visible bounds | Trial 02 |
 | Q04 | Health, damage, projectile dimensions, speed and lifetime | Duel length, readability and missed collisions | Equal placeholder stats, straight ordinary shot, bounded travel and multiple hits to win | Trial 03 |
-| Q05 | Keyboard defaults and repeated input | Learnability and accidental casts | Try left/right arrows and Space, one cast per fresh press. Expose bindings later. | Trial 01 and 03 |
+| Q05 | Keyboard defaults and repeated input | Learnability and accidental casts | Retain arrow defaults and require a fresh press per cast. Allow five distinct bindings. | Trial 10 |
 | Q06 | Countdown duration, early sweep and held keys | Opening fairness | Visible short count, early sweep, retain movement and discard locked presses | Trial 04 |
 | Q07 | Wind-up, sampling and cancellation | Match the guide at release | Instant first shot. Later sample delayed attacks at release and define cancellation costs. | Later 07 |
 | Q08 | Aim under stun, death and special statuses | Predictable recovery | Continue sweep while stunned, reject casts and hide guide on elimination | Later 07 |
@@ -208,7 +214,7 @@ These are reversible trials. The Q entries below remain open for balance and pro
 | Q19 | Final title and visual direction | Identity and production cost | Use descriptive labels and original shapes. Compare stylized sprites, pixel art and cartoon studies. | Later, before branding |
 | Q20 | Starting roster and common or unique skills | Content and matchup coverage | Two distinct placeholders now. Add heroes only after the shared kit works. | Later 17 |
 | Q21 | Map mechanics and blocker durability | Competitive consistency | Preserve geometry across themes and use a persistent blocker | Later 18 |
-| Q22 | Exact touch layout and device support | Visibility and multitouch reach | Left pad, right tiles, reserved strip when needed. Test on real devices. | Later 10 |
+| Q22 | Exact touch layout and device support | Visibility and multitouch reach | Left pad, right tiles and a dedicated strip. Verify reach and safe areas on real devices. | Trial 10 |
 | Q23 | Equipment slots, stacking and passive limits | Build variety versus readability | Data-driven slots with explicit compatibility and duplicate rules | Later 17 |
 | Q24 | Acquisition, unlocks and ownership | Progression and fairness | Prototype earned unlocks only after ownership validation exists | Later 17 |
 | Q25 | Ranked equipment | Avoid permanent power advantages | Evaluate normalization before restricted pools or mode-specific rules | Later 19 |
@@ -222,6 +228,22 @@ These are reversible trials. The Q entries below remain open for balance and pro
 | Q33 | Seat projection and coordinate units | Consistent motion and mirrored feedback | Try vertical reflection only and preserve screen x for both players | Trial 01 |
 
 ## Device QA Log
+
+### 2026-12-23 · Item 10 · local build based on c30d65e
+
+Windows, Node 24.11.1, npm 11.6.2 on `feat/10-touch-controls-and-settings`. Baseline 57/57. Final `npm run typecheck`, `npm test` (62/62) and `npm run build` passed. Vite transformed 39 modules. Existing chunk warning remains (1,578.37 kB JS, 424.31 kB gzip). No lint script or dependency changes. See [control tests](../tests/controls.test.ts) and [reproduction](test-plan.md#reproducing-item-10).
+
+External Playwright against the production preview on port 4197, headless Chromium 159 and Firefox 159.
+
+| Check | Observed result |
+|---|---|
+| T16 desktop and emulation | Longer labels initially overflowed at 700 px. After widening the compact breakpoint both desktop and touch layouts fit at 480 × 320, 568 × 320, 640 × 360, 700 × 360, 800 × 600, 844 × 390, 1280 × 720 and 1440 × 640. Both seats reached both limits with visible HP, aim and controls. |
+| T16 safe areas | Simulated 44 px sides, 6 px top and 21 px bottom. An initial 12 px side intrusion at 480 × 320 was resolved by tightening the gaps and widths. All arena buttons fit with at least 48 px per dimension at 480 × 320, 568 × 320, 812 × 375 and 844 × 390. Portrait Play waited for landscape and Resume before countdown. |
+| T23 desktop | Held movement key plus mouse skill and held direction button plus skill key worked independently. Drag-out stopped movement. Focused Space held across a seat change, countdown holds and presses begun on cooldown did not cast. Enter activated a focused ready skill. |
+| T23 emulation | Chromium touch injection with two contacts at 844 × 390. Held left through Bolt and Hammer, dragged a skill off to cancel, canceled movement, swapped seats, rotated, blurred and resumed without stale input. Repeated simultaneous movement and casting after Play Again. Both browsers also checked single taps and portrait recovery. |
+| M-03 and T22 | Duplicate key blocked Save. A/D/J/K/Q, zero volume and both display options survived reload. Cancel discarded reset. Saving defaults restored the HUD and shortcuts. Denied storage warned and retained local changes. The earlier quiet test toggled persisted mute back on. After checking the saved state before play, both browsers produced zero muted tones with unchanged hit, block, miss, HP and result. |
+
+**Still open.** No physical phone was attached. Verify T16 and T23 on physical mobile browsers, including simultaneous touches, reach, browser chrome, cutouts, interruptions and orientation changes. Leave item 10 unchecked until that evidence is recorded.
 
 ### 2026-12-23 · Item 09 · local build based on eccd882
 

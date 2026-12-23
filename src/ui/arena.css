@@ -1,3 +1,10 @@
+:root {
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
 body {
   margin: 0;
   overflow: hidden;
@@ -78,14 +85,20 @@ kbd {
   margin-bottom: .15em;
 }
 
-#left, #right {
+.movement button { padding: 0; touch-action: none; }
+.movement button span, #controls #settings span { display: none; }
+.movement kbd {
   font: bold 1.22em "Segoe UI Symbol", system-ui, sans-serif;
   -webkit-text-stroke: 1px;
-  width: 1.44em;
+  min-width: 1.44em;
+  width: auto;
   height: 1.27em;
 }
 
 #left { margin-right: -.2em; }
+.movement .pressed kbd { background: var(--primary); box-shadow: none; }
+.skill { touch-action: none; }
+.reduced .skill[data-state="cooldown"]::after { display: none; }
 
 button {
   font: inherit;
@@ -133,17 +146,30 @@ button:enabled:active kbd, kbd.pressed {
   box-shadow: none;
 }
 
-#sound {
+#settings, #sound {
   padding: .38em;
   color: var(--local);
   background: var(--panel);
   flex-shrink: 0;
 }
-#sound svg { width: 1.35em; height: 1.35em; }
-#sound:hover:enabled { background: var(--track); }
+#settings svg, #sound svg { width: 1.35em; height: 1.35em; }
+#settings:hover, #sound:hover:enabled { background: var(--track); }
 #sound[aria-pressed="false"] { color: var(--muted); }
 #sound[aria-pressed="true"] .mute, #sound[aria-pressed="false"] .waves { display: none; }
-#start #sound { position: absolute; top: 4vh; right: 3vw; }
+#start #settings, #start #sound {
+  position: absolute;
+  top: calc(var(--safe-top) + 3vh);
+  right: calc(var(--safe-right) + 3vw);
+  font-size: clamp(14px, 1.4vw, 18px);
+  min-width: 48px;
+  min-height: 48px;
+}
+#start #settings { margin-right: 56px; padding-inline: .75em; color: var(--text); }
+#controls #settings { margin-left: .25em; }
+#controls #swap kbd { width: auto; min-width: 1.75em; }
+#controls kbd { padding-inline: .15em; }
+#controls .skill kbd { padding-inline: .45em; }
+#controls .movement button { -webkit-tap-highlight-color: transparent; }
 #controls #sound { margin-inline: .25em; }
 
 #identity {
@@ -161,7 +187,7 @@ button:enabled:active kbd, kbd.pressed {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 10vw;
+  padding: var(--safe-top) max(10vw, var(--safe-right)) var(--safe-bottom) max(10vw, var(--safe-left));
   background:
     linear-gradient(95deg, var(--backing), rgb(16 27 45 / 86%) 28%, transparent 70%),
     url('../assets/river.png') center / cover;
@@ -328,7 +354,7 @@ h1 span { color: var(--primary); }
 #resume { font-size: 1em; padding-block: .45em; }
 #resume:focus-visible { outline-offset: .1em; }
 
-@media (max-width: 680px) {
+@media (max-width: 780px) {
   .movement, #controls button { padding-inline: .35em; gap: .35em; }
   .movement::after { margin-left: .25em; }
   #controls { width: max-content; max-width: calc(100vw - 1.2em); }
@@ -345,5 +371,127 @@ h1 span { color: var(--primary); }
   #controls .skill[data-state="cooldown"] { padding-block: 0 .24em; }
   .skill kbd { grid-row: 1 / 3; }
   .skill svg { display: none; }
-  .movement::after { display: none; }
+  .movement::after, .movement > span { display: none; }
+  #controls .movement button { padding: 0; }
+}
+
+#storage-warning:not(:empty), #rotate {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  padding: .8em;
+  text-align: center;
+  background: var(--backing);
+}
+#storage-warning { left: var(--safe-left); top: var(--safe-top); font-size: 12px; max-width: 28vw; }
+#rotate { display: none; }
+
+@media (orientation: portrait) {
+  #start:not([hidden]) {
+    background-image: linear-gradient(rgb(16 27 45 / 20%), rgb(16 27 45 / 88%) 65%), url('../assets/river.png');
+    flex-direction: column-reverse;
+    justify-content: center;
+    gap: 6vh;
+    padding: calc(var(--safe-top) + 70px) 4vw calc(var(--safe-bottom) + 24px);
+    text-align: center;
+    font-size: clamp(13px, 3.7vw, 20px);
+    overflow-y: auto;
+    justify-content: safe center;
+  }
+  .hero-preview { width: min(52vw, 26vh); flex-shrink: 0; }
+  h1 { font-size: min(17vw, 10vh); }
+  .route, #play { margin-inline: auto; }
+  #controls:not([hidden]), #arena { visibility: hidden; }
+  body:has(#start[hidden]):has(#controls:not([hidden])) #rotate {
+    display: grid;
+    inset: 0;
+    place-items: center;
+    font-size: 1.25rem;
+  }
+}
+
+/* Fit the entire arena above the thumb controls, including on notched screens. */
+@media (any-pointer: coarse) {
+  #arena {
+    width: calc(100vw - var(--safe-left) - var(--safe-right));
+    height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 72px);
+    margin-left: var(--safe-left);
+    top: var(--safe-top);
+  }
+  #controls:not([hidden]) {
+    box-sizing: border-box;
+    left: var(--safe-left);
+    right: var(--safe-right);
+    transform: none;
+    bottom: calc(var(--safe-bottom) + 4px);
+    height: 64px;
+    width: auto;
+    max-width: none;
+    gap: 6px;
+    padding: 5px;
+    border: none;
+    box-shadow: none;
+    font-size: clamp(12px, 1.7vw, 16px);
+  }
+  #controls button, .route label, .primary {
+    min-width: 48px;
+    min-height: 48px;
+    box-sizing: border-box;
+    touch-action: manipulation;
+  }
+  .primary { min-width: 9em; }
+  #controls .movement, #skills { gap: 6px; padding: 0; }
+  #controls .movement { margin-right: auto; }
+  #controls .movement button, #controls .skill {
+    touch-action: none;
+    height: 54px;
+    background: var(--panel);
+    border: 2px solid var(--track);
+    border-radius: 10px;
+    padding: 0;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+  }
+  #controls kbd, .movement > span, .movement::after { display: none; }
+  #controls .movement button {
+    width: clamp(50px, 10vw, 90px);
+    margin: 0;
+    font: bold 30px/1 "Segoe UI Symbol", system-ui, sans-serif;
+  }
+  .movement button span { display: inline; }
+  #controls .movement button.pressed {
+    color: var(--backing);
+    background: var(--primary);
+  }
+  #controls #sound, #controls #settings { margin: 0; }
+  #controls #swap { font-size: 12px; white-space: normal; line-height: 1.1; max-width: 68px; }
+  #skills { order: 1; margin-left: auto; }
+  #controls .skill, #controls .skill[data-state="cooldown"] {
+    width: clamp(68px, 13vw, 112px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0;
+    gap: 2px;
+    line-height: 1.15;
+  }
+  #controls .skill[hidden], #controls .skill svg { display: none; }
+  #controls .skill:enabled { border-color: var(--local); }
+  #controls .skill:enabled:active { background: var(--track); }
+  #controls #pause:not([hidden]) ~ * { display: none; }
+  #start .route { margin-bottom: .75em; }
+  #start .intro p { margin-bottom: .6em; }
+  #controls .skill { -webkit-tap-highlight-color: transparent; }
+}
+
+@media (any-pointer: coarse) and (max-width: 560px) {
+  #controls:not([hidden]), #controls .movement, #skills { gap: 3px; }
+  #controls .movement button { width: 48px; }
+  #controls .skill, #controls .skill[data-state="cooldown"] { width: 60px; }
+  #controls #swap { padding: 0; }
+}
+
+@media (any-pointer: coarse) and (max-height: 360px) {
+  #start .intro p, #start #settings span { display: none; }
+  #start h1 { font-size: 13vh; }
 }

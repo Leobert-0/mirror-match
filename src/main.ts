@@ -2,19 +2,37 @@ import { CANVAS, Core, Game, Scale } from 'phaser'
 import { createCombatAudio } from './client/combat-audio.ts'
 import { ArenaView } from './client/ArenaView.ts'
 import { trainingArenas } from './content/training.ts'
+import { readPreferences, savePreferences } from './client/preferences.ts'
+import { SettingsPanel } from './ui/SettingsPanel.ts'
 import { colors } from './ui/tokens.ts'
 import './ui/arena.css'
+import './ui/settings.css'
 
 for (const [name, color] of Object.entries(colors)) {
   document.documentElement.style.setProperty(`--${name}`, color)
 }
 
-const audio = createCombatAudio()
+const preferences = readPreferences()
+const warning = document.querySelector<HTMLElement>('#storage-warning')!
+let dismiss: number | undefined
+function persist() {
+  if (savePreferences(preferences)) return
+  warning.textContent = 'Settings apply for this visit only.'
+  window.clearTimeout(dismiss)
+  dismiss = window.setTimeout(() => { warning.textContent = '' }, 3500)
+}
+const audio = createCombatAudio(preferences, persist)
+const settings = SettingsPanel(preferences, () => {
+  audio.update()
+  document.body.classList.toggle('reduced', preferences.reduced)
+  persist()
+})
+document.body.classList.toggle('reduced', preferences.reduced)
 
 function startGame() {
   audio.unlock()
   audio.play('play')
-  document.querySelector('#controls')!.append(document.querySelector('#sound')!)
+  document.querySelector('#controls')!.append(settings.button, document.querySelector('#sound')!)
   const fast = document.querySelector<HTMLInputElement>('#fast-route')!.checked
   const arena = fast ? trainingArenas.fast : trainingArenas.full
   document.querySelector<HTMLElement>('#start')!.hidden = true
@@ -29,7 +47,7 @@ function startGame() {
     fps: { smoothStep: false },
     audio: { noAudio: true },
     input: { keyboard: false, mouse: false, touch: false },
-    scene: new ArenaView(arena, audio),
+    scene: new ArenaView(arena, audio, settings),
   })
   game.events.once(Core.Events.DESTROY, audio.destroy)
 }

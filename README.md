@@ -1,10 +1,10 @@
 # Mirror Match — 2D River Duel
 
-Two heroes face each other across a river. In this desktop browser prototype, you can move along either bank and switch perspectives without resetting the arena. Your hero always appears on the lower bank.
+Two heroes face each other across a river. In this browser prototype, you can move along either bank and switch perspectives without resetting the arena. Your hero always appears on the lower bank.
 
 ![A cyan aim arrow sweeps above a knight on the lower bank. A floating shield crosses the river between the knight and the rival mage.](docs/river-arena.png)
 
-**Phase 2 · Item 09** — Pick a shield route and choose **Play** to duel a local AI opponent. **Full river** covers nearly the entire channel. **Fast center** moves faster and leaves wider openings at the edges.
+**Phase 3 · Item 10 in testing** — Pick a shield route and choose **Play** to duel a local AI opponent. **Full river** covers nearly the entire channel. **Fast center** moves faster and leaves wider openings at the edges.
 
 Move during the three-second countdown. Once **FIGHT!** appears, tap **Space** or **F** as the cyan arrow lines up. Aim ahead of the moving rival or catch it during a pause at either end. Dodge the incoming coral bolts. Each hero starts with 100 HP. The shield can stop every skill. Choose **Play Again** to retry with the same route. Reload to change routes.
 
@@ -23,7 +23,11 @@ Open the local URL printed by Vite in a desktop browser. No account, game server
 
 ## Controls
 
-| Input | Action |
+**Touch trial** — Turn your device sideways. Hold a direction on the left and tap a ready skill on the right with another finger. Release inside the skill to fire. Slide off a button to cancel that press. After rotating back from portrait, choose **Resume** and press again. Physical phone testing is still pending.
+
+**Settings** — Open the sliders button before Play or during a duel. Assign a different key to each action, adjust effects volume, reduce motion or dim the scenery. Choose **Save** to apply changes or **×** to discard them. **Reset defaults** takes effect on Save. Changing settings during a duel pauses play until you resume.
+
+| Default input | Action |
 | --- | --- |
 | Hold **←** or **→** | Move along the lower bank |
 | Release the arrows or hold both | Stop |
@@ -38,7 +42,7 @@ You can also click a ready skill. Each skill recovers independently, so you can 
 
 A cross and **Hit −25** show where a shot landed and how much HP it took. **Blocked** appears above the shield. **Miss** appears beside the shooter. An **!** warns when a hero has 25% HP or less. The gold strip under a recovering skill fills until **Ready**.
 
-Sound starts enabled and your choice lasts through replays. Your system’s reduced motion setting removes the launch pulse, moving recovery strip and lingering HP loss while keeping damage numbers, skill timers and contact marks visible.
+Sound starts enabled. Settings and mute are saved in this browser when local storage is available. Reduced motion in the game or your system removes the launch pulse, moving recovery strip and lingering HP loss while keeping damage numbers, skill timers and contact marks visible.
 
 Leaving the game during countdown or combat pauses both heroes, the shield and any shots in flight. On return, choose **Resume** and press your controls again. Reloading the page starts over.
 
@@ -63,10 +67,10 @@ Switching seats transfers the AI to the other hero. Both heroes keep their world
 | `npm run build` | Type-check and create a production build in `dist/` |
 | `npm run preview` | Serve the production build locally after building |
 
-The [test plan](context/test-plan.md#reproducing-item-09) includes a hands-on check for combat cues, muted play and reduced motion. The [QA log](context/progress-tracker.md#device-qa-log) records the tested desktop browsers, viewport sizes and limitations.
+The [test plan](context/test-plan.md#reproducing-item-10) includes checks for keyboard bindings, simultaneous movement and casting, and screen rotation. The [QA log](context/progress-tracker.md#device-qa-log) records the tested desktop browsers, viewport sizes and limitations.
 
 ## Roadmap
 
-Item 10 starts Phase 3 with controls, settings and responsive layout, including multitouch.
+Item 10 needs physical mobile checks for layout and multitouch. Item 11 covers performance and sustained device profiling.
 
 [Build plan](context/build-plan.md) · [Progress tracker](context/progress-tracker.md) · [Combat rules](context/combat-systems.md) · [Architecture](context/architecture.md) · [Artwork and provenance](src/assets/README.md)

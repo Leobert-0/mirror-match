@@ -2,6 +2,13 @@ import type { Scene } from 'phaser'
 import type { Point } from '../core/arena.ts'
 import { colors, tint } from './tokens.ts'
 
+// Scale only the plate in compact arenas. Keep both ends inside the field.
+export function platePosition(position: Point, local: boolean, width: number, scale: number) {
+  const half = 66 * scale
+  const offset = local ? 82 + 18 * (scale - 1) : -86 + 7 * (scale - 1)
+  return { x: Math.max(half, Math.min(width - half, position.x)), y: position.y + offset }
+}
+
 export function HeroStatus(scene: Scene, maxHp: number) {
   const plate = scene.add.graphics()
   plate.fillStyle(tint(colors.backing)).fillRoundedRect(-66, -18, 132, 36, 7)
@@ -16,8 +23,9 @@ export function HeroStatus(scene: Scene, maxHp: number) {
   let previousHp = maxHp
   let trailingHp = maxHp
 
-  return (position: Point, local: boolean, hp: number, elapsedMs: number, reduced: boolean) => {
-    group.setPosition(position.x, position.y + (local ? 82 : -86))
+  return (position: Point, local: boolean, hp: number, elapsedMs: number, reduced: boolean, scale: number) => {
+    const center = platePosition(position, local, scene.scale.width, scale)
+    group.setScale(scale).setPosition(center.x, center.y)
     label.setText(local ? 'YOU' : 'AI')
     const color = local ? colors.local : colors.rival
     if (label.style.color !== color) label.setColor(color)

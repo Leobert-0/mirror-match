@@ -1,6 +1,7 @@
 import type { GameObjects, Scene } from 'phaser'
 import type { Positions, Seat } from '../core/arena.ts'
 import type { ShotEvent } from '../core/projectiles.ts'
+import { platePosition } from '../ui/HeroStatus.ts'
 import { colors, tint } from '../ui/tokens.ts'
 import { project } from './projection.ts'
 
@@ -73,7 +74,7 @@ export function ImpactView(scene: Scene, width: number, height: number, shieldY:
       active.forEach(remove)
       active.clear()
     },
-    update(viewer: Seat, positions: Positions, elapsedMs: number, reduced: boolean) {
+    update(viewer: Seat, positions: Positions, elapsedMs: number, reduced: boolean, plateScale: number) {
       for (const effect of active) {
         const { event, mark, text, row } = effect
         const { kind, owner } = event
@@ -93,8 +94,9 @@ export function ImpactView(scene: Scene, width: number, height: number, shieldY:
         if (kind === 'miss') {
           // A miss belongs to the shooter. Never put a false impact on the arena edge.
           const hero = project(positions[owner], viewer, height)
-          const side = hero.x < 150 ? 1 : -1
-          text.setPosition(hero.x + side * 108, hero.y + (owner === viewer ? 82 : -86))
+          const plate = platePosition(hero, owner === viewer, width, plateScale)
+          const side = plate.x < 150 * plateScale ? 1 : -1
+          text.setScale(plateScale).setPosition(plate.x + side * 108 * plateScale, plate.y)
         } else if (kind === 'block') {
           const center = project({ x, y: shieldY }, viewer, height)
           text.setPosition(Math.max(58, Math.min(width - 58, x)), center.y - 64 - row * 30)

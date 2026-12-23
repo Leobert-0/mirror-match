@@ -1,5 +1,9 @@
 # Arena placeholder art
 
+## Item 10 · controls
+
+The sliders icon in `index.html` is original inline SVG drawn for this project. Direction arrows and the close mark use system fonts. The settings panel and touch strip use CSS with the existing palette.
+
 ## Item 09 · combat feedback
 
 Original inline speaker, waves and mute cross paths in `index.html`. The launch ring, impact marks and health effects use Phaser geometry. The short cues in `src/client/combat-audio.ts` use original pitch and timing presets with Web Audio sine and triangle oscillators. No external samples.

@@ -6,8 +6,7 @@ import { project, projectDirection } from './projection.ts'
 
 export function ProjectileView(scene: Scene, height: number) {
   const bodies = new Map<number, GameObjects.Graphics>()
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-  return (shots: readonly Shot[], viewer: Seat) => {
+  return (shots: readonly Shot[], viewer: Seat, reduced: boolean) => {
     for (const [id, body] of bodies) {
       if (!shots.some(shot => shot.id === id)) {
         body.destroy()
@@ -24,7 +23,7 @@ export function ProjectileView(scene: Scene, height: number) {
       const core = tint(shot.owner === viewer ? colors.local : colors.rival)
       const ink = tint(colors.backing)
       body.clear()
-      if (!reduced.matches) {
+      if (!reduced) {
         body.fillStyle(ink).fillRoundedRect(-5, 11, 10, 15, 4).fillCircle(0, 32, 4)
         body.fillStyle(core).fillRoundedRect(-3, 13, 6, 11, 3).fillCircle(0, 32, 2)
       }
