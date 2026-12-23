@@ -7,7 +7,7 @@ export function movement(left: boolean, right: boolean): Movement {
   return left ? -1 : 1
 }
 
-export function bindKeyboard(onSwap: () => void, fireEnabled: () => boolean) {
+export function bindKeyboard(onSwap: () => void, fireEnabled: () => boolean, paused: () => boolean) {
   const held = new Set<string>()
   let pendingFire = false
   let pressed = false
@@ -26,7 +26,7 @@ export function bindKeyboard(onSwap: () => void, fireEnabled: () => boolean) {
     }
     if (key !== keys.left && key !== keys.right && key !== keys.swap && key !== keys.fire) return
     event.preventDefault()
-    if (event.repeat || held.has(key)) return
+    if (paused() || event.repeat || held.has(key)) return
     if (key === keys.swap) onSwap()
     else {
       held.add(key)
@@ -43,13 +43,11 @@ export function bindKeyboard(onSwap: () => void, fireEnabled: () => boolean) {
   }
   window.addEventListener('keydown', keyDown)
   window.addEventListener('keyup', keyUp)
-  window.addEventListener('blur', clear)
-  document.addEventListener('visibilitychange', clear)
   return {
     direction: () => movement(held.has(keys.left), held.has(keys.right)),
     firing: () => pressed,
     requestFire() {
-      if (fireEnabled()) pendingFire = true
+      if (!paused() && fireEnabled()) pendingFire = true
     },
     takeFire() {
       const fire = pendingFire
@@ -61,8 +59,6 @@ export function bindKeyboard(onSwap: () => void, fireEnabled: () => boolean) {
       clear()
       window.removeEventListener('keydown', keyDown)
       window.removeEventListener('keyup', keyUp)
-      window.removeEventListener('blur', clear)
-      document.removeEventListener('visibilitychange', clear)
     },
   }
 }

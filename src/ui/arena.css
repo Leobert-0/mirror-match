@@ -32,7 +32,7 @@ canvas { display: block; }
 #error { top: 45%; padding: 16px; }
 a { color: var(--primary); }
 
-#controls:not([hidden]), .movement, .skill, button, kbd:not([hidden]) {
+#controls:not([hidden]), #pause:not([hidden]), .movement, .skill, button, kbd:not([hidden]) {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -149,7 +149,7 @@ button:enabled:active kbd, kbd.pressed {
   transform: rotate(45deg);
 }
 
-h1, #outcome {
+h1, #outcome, #paused {
   margin: .16em 0 .24em;
   text-transform: uppercase;
   font: italic 1000 min(8.6vw, 15vh)/.89 "Arial Black", system-ui, sans-serif;
@@ -242,3 +242,15 @@ h1 span { color: var(--primary); }
 #outcome[data-outcome="DEFEAT"] { color: var(--rival); }
 #outcome[data-outcome="DRAW"] { color: var(--text); }
 #replay { margin: .65em auto 0; font-size: max(12px, 1em); }
+
+#pause:not([hidden]) ~ * { display: none; }
+#pause { padding: 0 .45em 0 1em; gap: 1.5em; }
+#paused { font-size: 1.32em; margin: 0; outline: none; }
+#resume { font-size: 1em; padding-block: .45em; }
+#resume:focus-visible { outline-offset: .1em; }
+
+@media (max-width: 540px) {
+  .movement, #controls button { padding-inline: .35em; gap: .35em; }
+  .movement::after { margin-left: .25em; }
+  .skill { min-width: 0; }
+}

@@ -120,7 +120,11 @@ The training controller owns the viewing seat. A swap hands the former player he
 
 Use a fixed simulation step with an accumulator for elapsed foreground time. Keep the chosen duration configurable. Record durations and rates with explicit units. Rendering can interpolate between completed states. Keep the local arrow and projectile release on the same simulation sample. Never use an animation callback to authorize damage or a browser interval to decide a winner.
 
-Cap catch-up work under overload, record the overrun and resynchronize presentation. An interrupted offline session can pause and rebase its clock. In a room, the server remains authoritative. Test step duration, network send cadence and render performance independently.
+Cap catch-up work under overload, record the overrun and resynchronize presentation. In a room, the server remains authoritative. Test step duration, network send cadence and render performance independently.
+
+**Item 06.** The offline controller in `ArenaView` owns window blur and document visibility. During countdown and active play, it clears the keyboard, suspends the fixed clock and shows Resume. The same guard applies when the arena finishes loading without focus. Pause preserves the current match phase, fractional step, in-flight shots and AI memory. Combat and seat requests are ignored while paused.
+
+Resume clears input again and discards the first frame delta, which may include time away. The clock returns zero elapsed presentation time during pause and on that first frame, so impact marks also stay frozen. Results remain sealed and accessible. Scene shutdown and destruction share one cleanup path for scene, scale, browser and control listeners. Replay reuses the scene.
 
 ### Order within a step
 
