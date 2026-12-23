@@ -6,20 +6,22 @@ import { createMatch } from '../core/match.ts'
 
 export function createTrainingMatch(viewer: Seat) {
   const match = createMatch(arena, timing)
-  let decide = createOpponent(arena, opponent)
+  const botSeat = () => viewer === 'A' ? 'B' : 'A'
+  let decide = createOpponent(arena, opponent, botSeat())
 
   function swapSeat() {
     viewer = viewer === 'A' ? 'B' : 'A'
-    decide = createOpponent(arena, opponent)
+    decide = createOpponent(arena, opponent, botSeat())
     return viewer
   }
 
   function advance(player: Action) {
     const phase = match.phase.kind
     if (phase === 'ending' || phase === 'results') return match.advance({})
-    const rival = viewer === 'A' ? 'B' : 'A'
+    const rival = botSeat()
     const action = decide({
       step: match.step,
+      ready: slot => match.skillState(rival, slot).kind === 'ready',
       active: phase === 'active',
       ...launchPose(arena, match.duel, rival),
       rival: match.duel.positions[viewer],

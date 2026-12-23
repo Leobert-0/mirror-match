@@ -1,33 +1,51 @@
+import type { Hero } from './abilities.ts'
+
 export type Seat = 'A' | 'B'
 export type Movement = -1 | 0 | 1
 export type Point = Readonly<{ x: number; y: number }>
 
-export interface Arena {
+export interface ArenaMap {
+  readonly mapId: string
   readonly width: number
   readonly height: number
   readonly trackInset: number
   readonly channelHeight: number
   readonly spawn: Readonly<Record<Seat, Point>>
-  readonly radius: number
-  readonly speedUnitsPerSec: number
+  readonly blocker: {
+    readonly minX: number
+    readonly maxX: number
+    readonly startX: number
+    readonly direction: -1 | 1
+    readonly speedUnitsPerSec: number
+    readonly y: number
+    readonly radius: number
+  }
+}
+
+export interface Arena extends ArenaMap {
+  readonly heroes: Readonly<Record<Seat, Hero>>
 }
 
 export type Positions = Record<Seat, Point>
 
 export function createPositions(arena: Arena): Positions {
-  const { width, height, trackInset, channelHeight, spawn, radius, speedUnitsPerSec } = arena
-  const margin = trackInset + radius
+  const { mapId, width, height, trackInset, channelHeight, spawn, heroes } = arena
+  if (typeof mapId !== 'string' || !mapId.trim() ||
+      ![width, height, trackInset, channelHeight].every(Number.isFinite) ||
+      trackInset < 0 || channelHeight <= 0 || channelHeight >= height) {
+    throw new RangeError('Invalid arena dimensions or map ID')
+  }
   const bank = (height - channelHeight) / 2
-  if (
-    ![width, height, trackInset, channelHeight, radius, speedUnitsPerSec,
-      spawn.A.x, spawn.A.y, spawn.B.x, spawn.B.y].every(Number.isFinite) ||
-    trackInset < 0 || radius <= 0 || speedUnitsPerSec <= 0 || width <= 2 * margin ||
-    channelHeight <= 0 || bank < 2 * radius ||
-    spawn.B.y < radius || spawn.B.y > bank - radius ||
-    spawn.A.y < height - bank + radius || spawn.A.y > height - radius ||
-    [spawn.A, spawn.B].some(p => p.x < margin || p.x > width - margin)
-  ) {
-    throw new RangeError('Invalid arena dimensions, movement speed or hero spawn')
+  for (const seat of ['A', 'B'] as const) {
+    const { radius, speedUnitsPerSec } = heroes[seat]
+    const { x, y } = spawn[seat]
+    const margin = trackInset + radius
+    const fromEdge = seat === 'A' ? height - y : y
+    if (![radius, speedUnitsPerSec, x, y].every(Number.isFinite) ||
+        radius <= 0 || speedUnitsPerSec <= 0 || width <= 2 * margin ||
+        x < margin || x > width - margin || fromEdge < radius || fromEdge > bank - radius) {
+      throw new RangeError(`Invalid body, speed or spawn for seat ${seat}`)
+    }
   }
   return { A: { ...spawn.A }, B: { ...spawn.B } }
 }
@@ -41,7 +59,8 @@ export function moveHero(
     throw new RangeError('Invalid movement step')
   }
   const { x, y } = positions[seat]
-  const limit = arena.trackInset + arena.radius
-  const next = x + direction * arena.speedUnitsPerSec * stepSec
+  const { radius, speedUnitsPerSec } = arena.heroes[seat]
+  const limit = arena.trackInset + radius
+  const next = x + direction * speedUnitsPerSec * stepSec
   positions[seat] = { x: Math.max(limit, Math.min(next, arena.width - limit)), y }
 }

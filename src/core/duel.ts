@@ -1,12 +1,12 @@
 import { createPositions, moveHero, type Arena, type Movement, type Seat } from './arena.ts'
-import { advanceShots, type Bolt, type Shot, type ShotEvent } from './projectiles.ts'
+import { createCooldowns, skillState, type Abilities } from './abilities.ts'
+import { advanceShots, type Shot, type ShotEvent } from './projectiles.ts'
 
 type Sign = -1 | 1
 type Motion = Readonly<{ value: number; direction: Sign }>
 
 export interface DuelRules extends Arena {
-  readonly maxHp: number
-  readonly bolt: Bolt
+  readonly abilities: Abilities
   readonly sweep: {
     readonly minRad: number
     readonly maxRad: number
@@ -14,15 +14,6 @@ export interface DuelRules extends Arena {
     readonly startRad: number
     readonly direction: Sign
     readonly launchOffset: number
-  }
-  readonly blocker: {
-    readonly minX: number
-    readonly maxX: number
-    readonly startX: number
-    readonly direction: Sign
-    readonly speedUnitsPerSec: number
-    readonly y: number
-    readonly radius: number
   }
 }
 
@@ -53,13 +44,8 @@ function reflect(value: number, direction: Sign, travel: number, min: number, ma
 
 export function createDuel(rules: DuelRules) {
   const positions = createPositions(rules)
-  const { maxHp, bolt } = rules
-  if (![maxHp, bolt.damage].every(Number.isSafeInteger) ||
-      ![maxHp, bolt.damage, bolt.speedUnitsPerSec, bolt.radius, bolt.range, bolt.lifetimeSec]
-        .every(n => Number.isFinite(n) && n > 0)) {
-    throw new RangeError('Invalid health or bolt settings')
-  }
-  const { sweep, blocker } = rules
+  const { heroes, abilities, sweep, blocker } = rules
+  const readySteps = createCooldowns(heroes, abilities)
   validateMotion(sweep.minRad, sweep.maxRad, sweep.startRad, sweep.speedRadPerSec, sweep.direction)
   validateMotion(blocker.minX, blocker.maxX, blocker.startX, blocker.speedUnitsPerSec, blocker.direction)
   const bankEdge = (rules.height + rules.channelHeight) / 2
@@ -77,8 +63,8 @@ export function createDuel(rules: DuelRules) {
   const startSweep = () => reflect(sweep.startRad, sweep.direction, 0, sweep.minRad, sweep.maxRad)
   const shots: Shot[] = []
   return {
-    positions, shots, nextShotId: 1,
-    hp: { A: maxHp, B: maxHp },
+    positions, shots, nextShotId: 1, step: 0, readySteps,
+    hp: { A: heroes.A.maxHp, B: heroes.B.maxHp },
     sweeps: { A: startSweep(), B: startSweep() },
     blocker: reflect(blocker.startX, blocker.direction, 0, blocker.minX, blocker.maxX),
   }
@@ -90,14 +76,14 @@ export function canFire(duel: Duel) {
   return duel.hp.A > 0 && duel.hp.B > 0
 }
 
-export type Action = Readonly<{ movement: Movement; fire?: boolean }>
+export type Action = Readonly<{ movement: Movement; slot?: number }>
 export type Actions = Partial<Record<Seat, Action>>
 
 // Single-controller shortcut for isolated motion and projectile fixtures.
 export function stepDuel(
-  rules: DuelRules, duel: Duel, seat: Seat, movement: Movement, stepSec: number, fire = false,
+  rules: DuelRules, duel: Duel, seat: Seat, movement: Movement, stepSec: number, slot?: number,
 ): ShotEvent[] {
-  return advanceDuel(rules, duel, { [seat]: { movement, fire } }, stepSec, true)
+  return advanceDuel(rules, duel, { [seat]: { movement, slot } }, stepSec, true)
 }
 
 export function advanceDuel(
@@ -115,6 +101,9 @@ export function advanceDuel(
   duel.blocker = reflect(duel.blocker.value, duel.blocker.direction,
     blocker.speedUnitsPerSec * stepSec, blocker.minX, blocker.maxX)
 
+  // A press belongs to the last displayed boundary. Never hold it until the next ready step.
+  const inputStep = duel.step
+  duel.step++
   if (!active) return []
   const events = advanceShots(rules, duel, previous, stepSec)
   if (!canFire(duel)) {
@@ -122,10 +111,15 @@ export function advanceDuel(
     return events
   }
   for (const seat of ['A', 'B'] as const) {
-    if (!actions[seat]?.fire) continue
+    const slot = actions[seat]?.slot
+    const ready = duel.readySteps[seat]
+    if (slot === undefined || skillState(ready, slot, inputStep, active).kind !== 'ready') continue
+    const skillId = rules.heroes[seat].skillIds[slot]!
+    const ability = rules.abilities[skillId]!
+    ready[slot] = inputStep + ability.cooldownSteps
     const pose = launchPose(rules, duel, seat)
     const id = duel.nextShotId++
-    duel.shots.push({ ...rules.bolt, ...pose, id, owner: seat, position: pose.origin, ageSec: 0 })
+    duel.shots.push({ ...ability.projectile, ...pose, id, skillId, owner: seat, position: pose.origin, ageSec: 0 })
     events.push({ kind: 'launch', id, owner: seat, point: pose.origin })
   }
   return events

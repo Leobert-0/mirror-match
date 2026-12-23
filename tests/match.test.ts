@@ -16,7 +16,7 @@ test('T09–T11: move both heroes and keep sweep and shield continuous through t
     equal(match.countdown, Math.ceil((count - i) / timing.stepsPerSec))
     const movement = i < count / 2 ? 1 : -1
     deepEqual(match.advance({
-      A: { movement, fire: true }, B: { movement: movement === 1 ? -1 : 1, fire: true },
+      A: { movement, slot: 0 }, B: { movement: movement === 1 ? -1 : 1, slot: 0 },
     }), [])
     stepDuel(rules, reference, 'A', movement, 1 / timing.stepsPerSec)
     deepEqual(match.duel.positions.A, reference.positions.A)
@@ -28,7 +28,7 @@ test('T09–T11: move both heroes and keep sweep and shield continuous through t
   equal(match.countdown, 0)
   equal(match.duel.nextShotId, 1)
   deepEqual(match.duel.hp, { A: 100, B: 100 })
-  const events = match.advance({ B: { movement: 1, fire: true } })
+  const events = match.advance({ B: { movement: 1, slot: 0 } })
   deepEqual(events.map(e => [e.kind, e.owner]), [['launch', 'B']])
   equal(match.duel.positions.B.x, 643)
   equal(match.duel.blocker.value, reference.blocker.value + rules.blocker.speedUnitsPerSec / timing.stepsPerSec)
@@ -40,7 +40,7 @@ test('T10: no pending launch crosses activation under different frame schedules'
     const clock = createClock(timing.stepsPerSec, timing.maxStepsPerFrame)
     for (let i = 0; i < hz * 4; i++) {
       clock.advance(1000 / hz, () => {
-        match.advance({ A: { movement: 1, fire: match.step < count } })
+        match.advance({ A: { movement: 1, slot: match.step < count ? 0 : undefined } })
       })
     }
     equal(match.step, 480)
@@ -53,7 +53,11 @@ test('T10: no pending launch crosses activation under different frame schedules'
 
 // Align both seats on the first unlocked release and keep the shield clear.
 const exchange = {
-  ...rules, maxHp: rules.bolt.damage,
+  ...rules,
+  heroes: {
+    A: { ...rules.heroes.A, maxHp: rules.abilities.bolt.projectile.damage },
+    B: { ...rules.heroes.B, maxHp: rules.abilities.bolt.projectile.damage },
+  },
   sweep: { ...rules.sweep, speedRadPerSec: 0.25, startRad: -0.25 * (count + 1) / timing.stepsPerSec },
   blocker: { ...rules.blocker, speedUnitsPerSec: 10 },
 }
@@ -69,7 +73,7 @@ function finish(match: Match) {
   const phase = match.phase
   ok(phase.kind === 'ending')
   const frozen = structuredClone(match.duel)
-  const late = { movement: 1, fire: true } as const
+  const late = { movement: 1, slot: 0 } as const
   for (let i = 0; i < end; i++) {
     equal(match.phase.kind, 'ending')
     deepEqual(match.advance({ A: late, B: late }), [])
@@ -88,13 +92,13 @@ test('T12/T13: a lethal hit cancels the later bolt and seals one result for both
   for (const winner of ['A', 'B'] as const) {
     const loser = winner === 'A' ? 'B' : 'A'
     const match = ready()
-    match.advance({ [winner]: { movement: 0, fire: true } })
-    match.advance({ [loser]: { movement: 0, fire: true } })
+    match.advance({ [winner]: { movement: 0, slot: 0 } })
+    match.advance({ [loser]: { movement: 0, slot: 0 } })
     equal(match.duel.shots.length, 2)
     const result = finish(match)
     equal(result.winner, winner)
     equal(match.duel.hp[loser], 0)
-    equal(match.duel.hp[winner], exchange.maxHp)
+    equal(match.duel.hp[winner], exchange.heroes[winner].maxHp)
     equal(localOutcome(result, winner), 'VICTORY')
     equal(localOutcome(result, loser), 'DEFEAT')
   }
@@ -103,7 +107,7 @@ test('T12/T13: a lethal hit cancels the later bolt and seals one result for both
 test('T20: simultaneous lethal hits draw in either order and replay starts clean', () => {
   for (const reverse of [false, true]) {
     const match = ready()
-    const press = { movement: 0, fire: true } as const
+    const press = { movement: 0, slot: 0 } as const
     match.advance({ A: press, B: press })
     if (reverse) match.duel.shots.reverse()
     const result = finish(match)

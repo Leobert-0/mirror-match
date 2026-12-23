@@ -34,14 +34,18 @@
         <kbd id="right" aria-label="Right arrow">→</kbd>
         Move
       </div>
-      <button class="skill" type="button" disabled>
-        <kbd id="fire">Space</kbd>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path class="lock" d="M6 10V7a6 6 0 1 1 12 0v3h2v12H4V10zm3 0h6V7a3 3 0 0 0-6 0z"/>
-          <path class="bolt" d="M14 1 3 14h8L9 23l12-14h-8z"/>
-        </svg>
-        <span id="action">Locked</span>
-      </button>
+      <div id="skills"></div>
+      <template id="skill-template">
+        <button class="skill" type="button" disabled>
+          <kbd></kbd>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="lock" d="M6 10V7a6 6 0 1 1 12 0v3h2v12H4V10zm3 0h6V7a3 3 0 0 0-6 0z"/>
+            <path class="glyph"/>
+          </svg>
+          <span class="name"></span>
+          <span class="state"></span>
+        </button>
+      </template>
       <button id="swap" type="button"><kbd></kbd>Switch seat</button>
       <span id="identity" role="status"></span>
     </div>

@@ -6,7 +6,7 @@ Read this before changing movement, aim, abilities, AI, collision or match resul
 
 ## Match Contract
 
-Two heroes occupy opposing horizontal tracks. Each sees themselves on the lower track. One central obstacle moves independently. The first prototype uses one shared ordinary projectile. Both controllers submit legal actions to the same rules.
+Two heroes occupy opposing horizontal tracks. Each sees themselves on the lower track. One central obstacle moves independently. The two training kits share Bolt and each adds a different second projectile. Both controllers submit legal actions to the same rules.
 
 | Phase | Heroes | Obstacle | Aim | Cast and damage |
 |---|---|---|---|---|
@@ -63,7 +63,7 @@ The sweep rate describes rotation. Projectile speed describes distance traveled 
 
 ### Ordinary shot
 
-**Item 03 trial.** Both seats share the instant bolt in `src/content/training.ts`. A fresh press fires once, without a resource, cooldown or wind-up. Both heroes must have positive HP. Ordinary shots pass through one another. Tangent contact and contact exactly at the travel limit count. The blocker wins an exact tie. See [trial values](progress-tracker.md#decisions-made-during-build).
+**Item 07 trial.** All three skills in `src/content/training.ts` are ordinary projectiles. A fresh, ready press fires once, with an independent cooldown and no resource or wind-up. Both heroes must have positive HP. Ordinary shots pass through one another. Tangent contact and contact exactly at the travel limit count. The blocker wins an exact tie. See [trial values](progress-tracker.md#decisions-made-during-build).
 
 | Stage | Rule |
 |---|---|
@@ -91,7 +91,15 @@ Define per-ability rules for shields, block immunity, piercing, multiple contact
 
 ## Hero and Item Model
 
-**Prototype.** Give each placeholder an ID, distinct appearance, maximum health, movement speed, collision size and the same single skill definition. Proposed equal stats make it easier to isolate the effect of timing.
+**Item 07 trial.** The knight and mage each start with 100 HP, radius 42 and a speed of 360 world units/s. Each hero defines its own stats and ordered skill IDs. The following values are experiments.
+
+| Skill | Hero and key | Damage | Speed in units/s | Radius | Cooldown |
+|---|---|---|---|---|---|
+| Bolt | Both · Space | 25 | 600 | 11 | 1 s |
+| Hammer | Knight · F | 40 | 440 | 18 | 3 s |
+| Dart | Mage · F | 20 | 900 | 8 | 2 s |
+
+Each release samples the sweep and launch origin after movement and earlier contacts. Only an accepted cast starts that slot's cooldown, including on a subsequent miss or block. Other slots stay available. The first legal press per seat in a step wins. Discard further presses in that step, held keys, unavailable slots and early requests. Pause freezes recovery. A seat swap leaves cooldowns with their heroes. Replay resets both kits.
 
 **Future.** Compose each hero’s kit from reusable effects in the shared combat loop.
 
@@ -115,7 +123,9 @@ For Ranked, compare normalized stats, a restricted set of equivalent options and
 
 Estimate alignment from the perpendicular distance between the rival center and the current aim line. Allow the combined hero and bolt radii plus a configurable error margin. Withhold fire when the same line passes within the combined shield and bolt radii of the current shield center. Fire once per alignment, then wait for the aim to leave that window before trying again. The bot predicts neither movement nor the shield's arrival. A legal release can miss or be intercepted. See [Q14 trial settings](progress-tracker.md#decisions-made-during-build).
 
-**Phase 2.** Use projected arrival time to consider dodges and blocking. Tune reaction delay, prediction error, aggressiveness, movement and decision frequency. Keep human and AI rules identical. Never grant the bot hidden input, unrestricted rotation, free cooldown resets or direct damage. Record a seed for repeatable scenarios if randomness is introduced.
+**Item 07.** At a decision, check the kit in slot order. Choose the first ready skill whose radius allows alignment and clears the current shield. Fire once until the aim leaves all skill windows. The same slot check runs again in the simulation.
+
+**Item 08 proposal.** Use projected arrival time to consider dodges and blocking. Tune reaction delay, prediction error, aggressiveness, movement and decision frequency. Keep human and AI rules identical. Never grant the bot hidden input, unrestricted rotation, free cooldown resets or direct damage. Record a seed for repeatable scenarios if randomness is introduced.
 
 ## Outcomes and Interruptions
 

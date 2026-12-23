@@ -14,7 +14,7 @@ Use this alongside the [build plan](build-plan.md). All entries are planned acce
 
 ## Test Fixtures
 
-From item 04 onward, choose Play before the earlier browser checks. Movement starts during countdown. Wait for Fire to become ready before shooting. The countdown is part of elapsed game time.
+From item 04 onward, choose Play before the earlier browser checks. Movement starts during countdown. Wait for a skill to become ready before shooting. Item 07 replaces Fire with Bolt and a second skill. The countdown is part of elapsed game time.
 
 Item 05 replaces the stationary rival in the browser. Use the earlier revisions for manual instructions that require an unmoving target. The isolated rule tests still use controlled seats.
 
@@ -76,6 +76,14 @@ Use constructed fixture values independent of release balance. A strictly center
 3. Repeat with a bolt crossing the river. Try mouse resume. Compare the last frame before leaving with the first resumed frame. Check the bolt, shield, guide, HP and AI have not jumped. Check a pending Space press never fires by itself. Blur during results must leave the result available.
 4. Run the [AI fixture](#reproducing-item-05) across four rounds with three replays. Include a hit, block and angled miss, both winners, seat changes and a fresh countdown after each replay. Watch for duplicate movement, fire or button behavior.
 5. In both desktop browsers resize during movement, try both track ends from both seats and inspect keyboard focus at compact and wide sizes. At 480 × 320 temporarily lengthen Move to “Move left or right” and Switch seat to “Switch viewing seat”. Confirm all controls and the lower HP plate fit. Repeat the failed shield request and Retry check from item 04 with audio unavailable.
+
+### Reproducing item 07
+
+1. Run `npm test`. [Ability tests](../tests/abilities.test.ts) cover invalid definitions, distinct stats, reordered skills, hits, interceptions, cooldown edges, AI fallback, seat changes and replay. The [opponent fixture](../tests/opponent.test.ts) checks both AI kits in full matches.
+2. Choose Play. Hold Space and F through countdown. Both skills should become Ready without launching. Release them. Tap F as the knight and check Hammer starts at 3.0s while Bolt stays ready. Immediately tap Space and check Bolt starts its own 1.0s recovery. Hold or repeat either key before readiness. The final positive value should be 0.1s. Require a fresh press after Ready.
+3. Press V during recovery. Check the mage has Bolt and Dart. Click Dart and check its 2.0s recovery. Switch back and confirm the knight retained the earlier cooldown. Interrupt while cooling down, resume and check for a frozen timer and no queued attack.
+4. Hold the mouse down on a disabled skill during countdown or cooldown. Release over it after Ready. Expect no cast until a fresh click. Tab to the ready second skill, hold Space, press V and release Space. No cast should transfer. Repeat with the mouse held during the swap. Tab and Enter on a ready skill should cast once.
+5. Check both endpoints, keyboard focus and the longer labels from item 06 at 480 × 320 through 1280 × 720. Repeat in grayscale and reduced motion. At results both buttons show Finished. Play Again restores Locked, then Ready for both slots. Repeat the four-round sequence from item 06.
 
 ## Core Acceptance Matrix
 

@@ -1,19 +1,19 @@
 import type { Movement, Seat } from '../core/arena.ts'
 import { keys } from '../input/keyboard.ts'
+import type { DuelRules } from '../core/duel.ts'
+import type { Match } from '../core/match.ts'
+import { SkillTile } from './SkillTile.ts'
 
-export function KeyboardHints(swap: () => void, requestFire: () => void) {
+export function KeyboardHints(
+  rules: DuelRules, stepsPerSec: number, swap: () => void, requestSkill: (slot: number) => void,
+) {
   const controls = document.querySelector<HTMLElement>('#controls')!
   const swapButton = document.querySelector<HTMLButtonElement>('#swap')!
   const identity = document.querySelector<HTMLElement>('#identity')!
   const left = document.querySelector<HTMLElement>('#left')!
   const right = document.querySelector<HTMLElement>('#right')!
-  const fire = document.querySelector<HTMLElement>('#fire')!
-  const action = document.querySelector<HTMLElement>('#action')!
-  const skill = document.querySelector<HTMLButtonElement>('.skill')!
-  function clickFire(event: MouseEvent) {
-    if (event.detail > 0) skill.blur()
-    requestFire()
-  }
+  const skills = document.querySelector<HTMLElement>('#skills')!
+  const tiles = keys.skills.map((key, slot) => SkillTile(skills, key, () => requestSkill(slot)))
   function clickSwap(event: MouseEvent) {
     if (event.detail > 0) swapButton.blur()
     swap()
@@ -22,7 +22,6 @@ export function KeyboardHints(swap: () => void, requestFire: () => void) {
   swapButton.querySelector('kbd')!.textContent = keys.swap.toUpperCase()
   swapButton.setAttribute('aria-keyshortcuts', keys.swap)
   swapButton.addEventListener('click', clickSwap)
-  skill.addEventListener('click', clickFire)
 
   return {
     show() {
@@ -32,16 +31,20 @@ export function KeyboardHints(swap: () => void, requestFire: () => void) {
       controls.style.setProperty('--control-offset', `${canvasHeight * 0.49}px`)
     },
     showSeat(viewer: Seat) {
-      const hero = viewer === 'A' ? 'knight' : 'mage'
-      identity.textContent = `Seat ${viewer}. You control the ${hero} below. The AI controls the upper hero.`
+      const hero = rules.heroes[viewer]
+      identity.textContent = `Seat ${viewer}. You control the ${hero.id} below. The AI controls the upper hero.`
+      tiles.forEach((tile, slot) => {
+        const id = hero.skillIds[slot]
+        tile.setAbility(id, id ? rules.abilities[id] : undefined)
+      })
     },
-    showFire(pressed: boolean, available: boolean, finished: boolean) {
-      fire.classList.toggle('pressed', pressed && available)
-      const label = available ? 'Fire · Ready' : finished ? 'Finished' : 'Locked'
-      if (action.textContent !== label) {
-        action.textContent = label
-        skill.disabled = !available
-      }
+    showSkills(match: Match, viewer: Seat, pressed: (slot: number) => boolean, finished: boolean) {
+      tiles.forEach((tile, slot) => {
+        tile.show(match.skillState(viewer, slot), stepsPerSec, finished, pressed(slot))
+      })
+    },
+    cancelPress() {
+      tiles.forEach(tile => tile.cancelPress())
     },
     showMovement(direction: Movement) {
       if (shown === direction) return
@@ -51,7 +54,7 @@ export function KeyboardHints(swap: () => void, requestFire: () => void) {
     },
     destroy() {
       swapButton.removeEventListener('click', clickSwap)
-      skill.removeEventListener('click', clickFire)
+      tiles.forEach(tile => tile.destroy())
       this.showMovement(0)
       controls.hidden = true
     },

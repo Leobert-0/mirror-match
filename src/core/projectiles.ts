@@ -1,3 +1,4 @@
+import type { Hero } from './abilities.ts'
 import type { Point, Seat } from './arena.ts'
 import type { Duel, DuelRules } from './duel.ts'
 
@@ -12,6 +13,7 @@ export interface Bolt {
 export interface Shot extends Bolt {
   readonly id: number
   readonly owner: Seat
+  readonly skillId: string
   readonly origin: Point
   readonly direction: Point
   position: Point
@@ -75,13 +77,13 @@ function blockerContact(shot: Shot, body: DuelRules['blocker'], before: Duel['bl
   return Infinity
 }
 
-function heroContact(shot: Shot, rules: DuelRules, from: Point, to: Point, end: number) {
-  const velocity = Math.sign(to.x - from.x) * rules.speedUnitsPerSec
-  if (!velocity) return contact(shot, 0, end, from.x, from.y, 0, rules.radius)
+function heroContact(shot: Shot, hero: Hero, from: Point, to: Point, end: number) {
+  const velocity = Math.sign(to.x - from.x) * hero.speedUnitsPerSec
+  if (!velocity) return contact(shot, 0, end, from.x, from.y, 0, hero.radius)
   const stop = (to.x - from.x) / velocity
-  const time = contact(shot, 0, Math.min(stop, end), from.x, from.y, velocity, rules.radius)
+  const time = contact(shot, 0, Math.min(stop, end), from.x, from.y, velocity, hero.radius)
   if (time !== Infinity || stop >= end) return time
-  return contact(shot, stop, end, to.x, to.y, 0, rules.radius)
+  return contact(shot, stop, end, to.x, to.y, 0, hero.radius)
 }
 
 function exitDistance(start: number, direction: number, size: number) {
@@ -104,7 +106,7 @@ export function advanceShots(
     const left = Math.min(shot.lifetimeSec, distance / shot.speedUnitsPerSec) - shot.ageSec
     const end = Math.min(stepSec, left)
     const block = blockerContact(shot, rules.blocker, previous.blocker, end)
-    const hit = heroContact(shot, rules, previous.positions[target], duel.positions[target], end)
+    const hit = heroContact(shot, rules.heroes[target], previous.positions[target], duel.positions[target], end)
     const first = Math.min(block, hit)
     if (first !== Infinity) {
       const kind = block <= hit ? 'block' : 'hit'

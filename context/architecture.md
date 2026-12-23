@@ -126,6 +126,10 @@ Cap catch-up work under overload, record the overrun and resynchronize presentat
 
 Resume clears input again and discards the first frame delta, which may include time away. The clock returns zero elapsed presentation time during pause and on that first frame, so impact marks also stay frozen. Results remain sealed and accessible. Scene shutdown and destruction share one cleanup path for scene, scale, browser and control listeners. Replay reuses the scene.
 
+**Item 07.** `src/content/training.ts` composes the river map, two hero definitions, a catalog keyed by skill ID and the shared sweep. Map geometry, spawns and blocker bounds are checked against the selected bodies. `src/core/abilities.ts` validates the catalog, hero HP and ordered unique skill IDs, then creates per-seat arrays of ready steps. Each shot copies the selected projectile parameters and records its skill ID. Movement and contact use the individual hero's radius and speed.
+
+An action carries movement and optionally one zero-based slot. The keyboard, tiles and AI consult `match.skillState`. The simulation rechecks the slot against the same completed step before accepting the cast. For a press at step N and cooldown C, release occurs on step N + 1. The next eligible press is at N + C, so releases are at least C steps apart. Check both heroes survived before writing the ready step or emitting a launch. The duel step stops on elimination. Only the ending interval advances afterward.
+
 ### Order within a step
 
 1. If terminal, refuse further combat writes. Resolve readiness and the countdown boundary from the authoritative clock. Discard cast edges captured while disabled.
