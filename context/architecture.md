@@ -132,6 +132,10 @@ An action carries movement and optionally one zero-based slot. The keyboard, til
 
 **Item 08.** Play selects one of the training arena definitions. `ArenaView` uses that definition for presentation, match creation and replay. The training controller supplies the same rules to each replacement AI after a seat swap. Its read-only observation now includes the shield pose and live shots from the previous completed step. The AI estimates candidate paths using the same pure horizontal projection, remaining flight and swept contact functions as the duel. Only the match consumes shots or writes damage. The AI still returns a horizontal intent and optional skill slot.
 
+**Item 09.** [Combat feedback](../src/client/combat-feedback.ts) consumes each completed step once. Track launched IDs until resolution and play phase cues only on transitions. Replay replaces this consumer as shot IDs restart. Impact marks use projected world coordinates. Damage and miss labels follow their respective heroes. The scene reads HP and cooldowns directly from the match.
+
+[Combat audio](../src/client/combat-audio.ts) owns one optional Web Audio context for the game. Attempt to unlock on a user gesture. Skip cues until running. Stop active voices on mute, interruption, replay and scene cleanup. Destroy the context with the game. Simulation never waits for audio.
+
 ### Order within a step
 
 1. If terminal, refuse further combat writes. Resolve readiness and the countdown boundary from the authoritative clock. Discard cast edges captured while disabled.

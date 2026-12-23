@@ -8,12 +8,12 @@ Update after each [build-plan item](build-plan.md). Keep evidence separate from 
 
 | Field | Status |
 |---|---|
-| Current phase | Phase 2, improved combat systems. Items 07–08 verified. |
-| Last completed | 08 AI decisions and blocker configuration, 2026-12-23 |
+| Current phase | Phase 2 complete. Phase 3 is next. |
+| Last completed | 09 Combat feedback and regression suite, 2026-12-23 |
 | In progress | None. |
-| Next | Phase 2, item 09 Combat feedback and regression suite |
+| Next | Phase 3, item 10 Controls, settings and responsive layout |
 | Blocked | No current blocker. Combat tuning remains provisional. |
-| Target | Improve the offline duel with reusable skills, better AI and readable combat feedback |
+| Target | Keep movement and casting usable together across desktop and mobile layouts |
 | Evidence | [Tests and desktop browser checks](#device-qa-log). The initial workspace contained planning documents only, without Git metadata or a game build. |
 
 ## How to Update
@@ -51,7 +51,7 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 
 - [x] 07 Reusable heroes, abilities and cooldowns
 - [x] 08 AI decisions and blocker configuration
-- [ ] 09 Combat feedback and regression suite
+- [x] 09 Combat feedback and regression suite
 
 ### Phase 3 — Cross-Platform Improvements
 
@@ -90,6 +90,7 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 | Projectile and results | 1 | Item 03 projectile and item 04 results verified for both seats. |
 | Simple rule-based opponent and match interface | 1 | Items 05–06 verified with Player vs AI, both outcomes, replay and desktop interruption recovery. |
 | Multiple abilities, cooldowns and expanded AI | 2 | Items 07–08 verified with both kits, cooldowns, dodges and timed attacks on two shield routes. |
+| Combat feedback | 2 | Item 09 verified with damage, blocks, misses, cooldowns, low HP, optional sound and reduced motion. |
 | Responsive controls and web deployment | 3 | Planned |
 | Authoritative Classic rooms | 4 | Planned |
 | Persistent heroes, profiles, inventory and loadouts | 5 | Planned |
@@ -108,6 +109,12 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 | Reference interpretation | Treat screenshot layout as visual guidance. No approved economy, brand, timer or slot count. | Preserve original content and open decisions | [Design](../design.md) |
 
 ## Decisions Made During Build
+
+### 2026-12-23 · Item 09 · combat feedback
+
+- Show actual HP lost beside the target. Keep simultaneous hit labels separate. Mark a shield contact with Blocked. Show a silent Miss beside the shooter on ordinary retirement. A provisional ! appears at 25% HP or below while alive.
+- Read the system reduced motion setting. Keep timers and static marks. Sound starts enabled. Keep mute through replays and reset it on reload. Skip tones while Web Audio starts. Leave saved preferences for item 10.
+- Release keyboard focus when hiding Play Again and Resume. In a controlled Chromium replay the hidden button caught the first Space press, leaving the rival alive with 25 HP.
 
 ### 2026-12-23 · Item 08 · shield routes and AI timing
 
@@ -215,6 +222,20 @@ These are reversible trials. The Q entries below remain open for balance and pro
 | Q33 | Seat projection and coordinate units | Consistent motion and mirrored feedback | Try vertical reflection only and preserve screen x for both players | Trial 01 |
 
 ## Device QA Log
+
+### 2026-12-23 · Item 09 · local build based on eccd882
+
+Windows, Node 24.11.1, npm 11.6.2 on `feat/09-combat-feedback-and-sound`. Baseline 54/54. Final `npm run typecheck`, `npm test` (57/57) and `npm run build` passed. Vite transformed 33 modules. Existing chunk warning remains (1,573.43 kB JS, 422.52 kB gzip). No lint script or dependency changes. See [reproduction](test-plan.md#reproducing-item-09) and [feedback tests](../tests/feedback.test.ts).
+
+| Check | Observed result |
+|---|---|
+| T06/T20/T22 | Normal, muted and omitted feedback produced the same shot log, final step, duel state and result. Repeated notifications did not repeat cues. Seat change before results selected the correct outcome. |
+| T22 desktop | Production preview on port 4197 with external Playwright, headless Chromium 159 and Firefox 159 at 1280 × 720. The Full river fixture showed Hit −25, Blocked and Miss in normal play and muted grayscale with reduced motion. Two close hits stacked. HP reached 30, 5 with !, then 0 with Hit −5. Both runs ended in DEFEAT. V showed VICTORY. Pause preserved the hit frame through resume. |
+| Sound | Real-time Web Audio output measured nonzero in both browsers and zero when muted. No tones started during muted play. Mouse and keyboard toggles worked. Forced construction failure and resume rejection disabled sound while combat continued. Initial tones can be skipped until the context runs. |
+| Replay and layout | After the focus fix, each browser completed three seat B victories per route after a seat A defeat. One sound button and two skill buttons remained. Checked both limits and seats, focus, long labels and resize from 480 × 320 through 1440 × 640, including 1280 × 720. |
+| Phase 2 checkpoint | [Ability tests](../tests/abilities.test.ts) exercised alternate definitions and slot order with the shared duel. Repeated requests during cooldown could not fire early. |
+
+No speaker listening test or physical mobile checks. Item 10 needs desktop and physical mobile coverage.
 
 ### 2026-12-23 · Item 08 · local build based on d4b0bfe
 

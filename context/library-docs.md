@@ -108,3 +108,5 @@ Consult the [Capacitor documentation](https://capacitorjs.com/docs) for compatib
 - Reproduce with [T01–T03](test-plan.md#reproducing-item-01). Results and remaining coverage are in the [device log](progress-tracker.md#device-qa-log).
 
 **Item 02.** Phaser 4.3.0 Canvas loads `shield.svg?no-inline` via `load.svg`. The [Graphics API](https://phaser.io/oss/docs/phaser/concepts/gameobjects/graphics) draws the guide once in local coordinates. Update only its position and rotation each frame. Include the stroke join when checking the arrow tip at both endpoints. Verified in production preview with [T04 and T18](test-plan.md#reproducing-item-02).
+
+**Item 09.** The browser client uses [Web Audio](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices) independently of Phaser audio. Create or resume the context from a gesture and schedule oscillators with per-note gain envelopes. See [T22](test-plan.md#reproducing-item-09) for the mute and startup failure checks.

@@ -4,6 +4,8 @@ import heroesUrl from '../assets/heroes.png'
 import blockerUrl from '../assets/shield.svg?no-inline'
 import { timing } from '../content/training.ts'
 import { launchPose, type DuelRules } from '../core/duel.ts'
+import type { CombatAudio } from './combat-audio.ts'
+import { createFeedback } from './combat-feedback.ts'
 import { createTrainingMatch } from './training-match.ts'
 import { bindKeyboard } from '../input/keyboard.ts'
 import { KeyboardHints } from '../ui/KeyboardHints.ts'
@@ -19,9 +21,12 @@ import { project, projectDirection } from './projection.ts'
 export class ArenaView extends Scene {
   private readonly arena: DuelRules
 
-  constructor(arena: DuelRules) {
+  private readonly audio: CombatAudio
+
+  constructor(arena: DuelRules, audio: CombatAudio) {
     super('arena')
     this.arena = arena
+    this.audio = audio
   }
 
   preload() {
@@ -31,7 +36,8 @@ export class ArenaView extends Scene {
   }
 
   create() {
-    const arena = this.arena
+    const { arena, audio } = this
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     const loading = document.querySelector<HTMLElement>('#loading')!
     let training: ReturnType<typeof createTrainingMatch>
     try {
@@ -54,13 +60,15 @@ export class ArenaView extends Scene {
     }
     const guide = AimGuide(this)
     const projectiles = ProjectileView(this, arena.height)
-    const impacts = ImpactView(this, arena.width, arena.height)
+    const impacts = ImpactView(this, arena.width, arena.height, arena.blocker.y)
+    let feedback = createFeedback(impacts.show, audio.play)
     const ready = (slot: number) => training.match.skillState(training.viewer, slot).kind === 'ready'
     const keyboard = bindKeyboard(swapSeat, ready, () => clock.paused)
     const hints = KeyboardHints(arena, timing.stepsPerSec, swapSeat, keyboard.requestSkill)
     const panels = MatchPanels(replay, resume)
 
     function interrupt() {
+      audio.stop()
       keyboard.clear()
       const phase = training.match.phase.kind
       if (clock.paused || phase === 'ending' || phase === 'results') return
@@ -76,6 +84,7 @@ export class ArenaView extends Scene {
     function resume() {
       if (!clock.paused || document.hidden) return
       keyboard.clear()
+      audio.unlock()
       clock.resume()
       panels.setPaused(false)
     }
@@ -84,6 +93,9 @@ export class ArenaView extends Scene {
       if (training.match.phase.kind !== 'results') return
       keyboard.clear()
       impacts.clear()
+      audio.stop()
+      audio.unlock()
+      feedback = createFeedback(impacts.show, audio.play)
       training = createTrainingMatch(training.viewer, arena)
       clock = createClock(timing.stepsPerSec, timing.maxStepsPerFrame)
     }
@@ -109,19 +121,19 @@ export class ArenaView extends Scene {
       const direction = keyboard.direction()
       const elapsedMs = clock.advance(deltaMs, () => {
         const events = training.advance({ movement: direction, slot: keyboard.takeSkill() })
-        events.forEach(impacts.show)
+        feedback(training.match, training.viewer, events)
       })
       const { match, viewer } = training
       const { duel, phase } = match
       const finished = phase.kind === 'ending' || phase.kind === 'results'
       const body = { x: duel.blocker.value, y: arena.blocker.y }
       blocker(project(body, viewer, arena.height), duel.blocker.direction)
-      heroes.A(project(duel.positions.A, viewer, arena.height), viewer, duel.hp.A)
-      heroes.B(project(duel.positions.B, viewer, arena.height), viewer, duel.hp.B)
+      heroes.A(project(duel.positions.A, viewer, arena.height), viewer, duel.hp.A, elapsedMs, reduced.matches)
+      heroes.B(project(duel.positions.B, viewer, arena.height), viewer, duel.hp.B, elapsedMs, reduced.matches)
       const pose = launchPose(arena, duel, viewer)
       guide(project(pose.origin, viewer, arena.height), projectDirection(pose.direction, viewer), !finished)
       projectiles(duel.shots, viewer)
-      impacts.update(viewer, elapsedMs)
+      impacts.update(viewer, duel.positions, elapsedMs, reduced.matches)
       hints.showMovement(finished ? 0 : direction)
       hints.showSkills(match, viewer, keyboard.firing, finished)
       panels.show(match, viewer)
@@ -138,6 +150,7 @@ export class ArenaView extends Scene {
       this.scale.off(Scale.Events.RESIZE, resize)
       window.removeEventListener('blur', interrupt)
       document.removeEventListener('visibilitychange', visibilityChanged)
+      audio.stop()
       keyboard.destroy()
       hints.destroy()
       panels.destroy()

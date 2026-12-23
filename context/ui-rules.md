@@ -72,6 +72,12 @@ Buttons provide keyboard focus, press feedback and a named unavailable state. Pr
 | G-02 | During countdown show moving heroes and blocker, locked skill, and proposed early sweep. At activation remove the lock. Keep block, hit and miss visually distinct. Freeze official results before any ending effects. |
 | G-03 | Present VICTORY or DEFEAT from the local seat. Use distinct text for any approved draw, cancellation or interruption. Show only tracked stats. Offer Play Again or Main Menu and later a mutual rematch. |
 
+### Item 09 · Combat feedback
+
+- M-01 and G-02 share a speaker button. Show waves when enabled, an × when muted and a disabled control when audio fails. Keep the choice for replays. Return keyboard control to the arena when closing Resume or Play Again.
+- G-02 shows the HP change immediately. Use a cross with the amount lost beside the target, a fan and Blocked above the shield, or silent Miss text beside the shooter. Stack close hits in separate rows. Show ! at positive HP up to a provisional 25%.
+- Keep cooldown tenths visible until Ready. Under reduced motion omit the launch ring, trailing loss and moving recovery strip. Hold contact marks still until expiry. Pause freezes the display.
+
 ## Copy, Motion and Accessibility
 
 - Use direct language. “Blocked” belongs at an interception. “Ready” belongs on a usable skill. Do not show a damage number for a block.

@@ -39,8 +39,12 @@ The prototype uses `src/ui/tokens.ts` for the shared palette. `main.ts` exposes 
 | `shot.incoming` | `colors.threat` | Incoming projectile with a segmented tail |
 | `hp.fill` | `colors.health` | Remaining health only |
 | `hp.track` | `colors.track` | Missing-health region with an outer border |
+| `hp.warning` | `colors.primary` | Low HP fill and exclamation mark |
+| `hp.loss` | `colors.text` | Recently lost HP behind the current fill |
+| `skill.recovery` | `colors.primary` | Fill under remaining cooldown time |
+| `impact.miss` | `colors.text` | Miss label beside the shooter |
 | `impact.block` | `colors.text` | Short lateral spray where the shot ended |
-| `impact.hit` | `colors.threat` | Compact contact mark paired with HP change |
+| `impact.hit` | `colors.rival` | Cross and actual HP lost |
 
 ## Typography Utilities
 
@@ -74,6 +78,8 @@ Back to front, use scenery, actors, directional guides, projectile cores, limite
 | Role | Default proposal | Reduced motion |
 |---|---|---|
 | `motion.press` | Immediate contrast and short inset change | Immediate border change |
+| `motion.launch` | Expanding ring for 160 ms | Off |
+| `motion.recovery` | Skill strip fills from elapsed cooldown steps | Numeric timer alone |
 | `motion.block` | Brief spreading fan | Single contact shape |
 | `motion.hit` | Localized impact pulse | Static hit mark and HP change |
 | `motion.result` | Short fade after result sealing | Immediate outcome |
