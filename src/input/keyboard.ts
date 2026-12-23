@@ -7,36 +7,50 @@ export function movement(left: boolean, right: boolean): Movement {
   return left ? -1 : 1
 }
 
-export function bindKeyboard(onSwap: () => void) {
+export function bindKeyboard(onSwap: () => void, fireEnabled: () => boolean) {
   const held = new Set<string>()
   let pendingFire = false
+  let pressed = false
   const clear = () => {
     held.clear()
     pendingFire = false
+    pressed = false
   }
 
   function keyDown(event: KeyboardEvent) {
     if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return
     const key = event.key.toLowerCase() === keys.swap ? keys.swap : event.key
-    if (key === keys.fire && event.target instanceof HTMLButtonElement) return
+    if (event.target instanceof HTMLButtonElement && (key === keys.fire || key === 'Enter')) {
+      if (event.repeat) event.preventDefault()
+      return
+    }
     if (key !== keys.left && key !== keys.right && key !== keys.swap && key !== keys.fire) return
     event.preventDefault()
     if (event.repeat || held.has(key)) return
     if (key === keys.swap) onSwap()
     else {
       held.add(key)
-      if (key === keys.fire) pendingFire = true
+      if (key === keys.fire && fireEnabled()) {
+        pressed = true
+        pendingFire = true
+      }
     }
   }
 
-  const keyUp = (event: KeyboardEvent) => held.delete(event.key)
+  const keyUp = (event: KeyboardEvent) => {
+    held.delete(event.key)
+    if (event.key === keys.fire) pressed = false
+  }
   window.addEventListener('keydown', keyDown)
   window.addEventListener('keyup', keyUp)
   window.addEventListener('blur', clear)
   document.addEventListener('visibilitychange', clear)
   return {
     direction: () => movement(held.has(keys.left), held.has(keys.right)),
-    firing: () => held.has(keys.fire),
+    firing: () => pressed,
+    requestFire() {
+      if (fireEnabled()) pendingFire = true
+    },
     takeFire() {
       const fire = pendingFire
       pendingFire = false

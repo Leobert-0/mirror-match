@@ -17,7 +17,7 @@ Two heroes occupy opposing horizontal tracks. Each sees themselves on the lower 
 | Ending | Lock new combat | No further hits | Hide guide | Seal result once |
 | Results | No match input | No combat | Hidden | No changes to outcome |
 
-**Start boundary.** One match clock decides the first active step. A press captured during countdown cannot fire later. Proposed behavior is to discard that edge and require a fresh press. Held movement crosses the boundary uninterrupted. The display can say “3, 2, 1, FIGHT!” if that cadence is selected. The text animation cannot enable attacks.
+**Start boundary.** One match clock decides the first active step. The item 04 trial runs movement, sweep and shield for three seconds before enabling attacks. Discard every early press and require a fresh press after activation. Held movement crosses the boundary uninterrupted. The countdown and FIGHT! cue reflect simulation state.
 
 **Finish boundary.** Resolve the final permitted damage, identify eliminated heroes and seal the outcome before showing poses, sound or summary. Ignore later impacts, repeated requests and delayed presentation events. On a fresh duel reset positions, sweep phases, cooldowns, health, inputs, active shots, events and AI memory.
 
@@ -120,7 +120,7 @@ For Ranked, compare normalized stats, a restricted set of equivalent options and
 | Situation | Required handling | Proposed policy where open |
 |---|---|---|
 | One hero reaches zero | End once. Show victory for the surviving side and defeat for the eliminated side. | Brief pose, then offer replay or menu. |
-| Both reach zero | Resolve once under a documented same-step policy. | Batch accepted contacts within the step and display a draw. Q16 remains open. |
+| Both reach zero | Resolve once under a documented same-step policy. | Item 04 trials a draw when both reach zero within one simulation step, regardless of shot order. Q16 remains provisional. |
 | Background tab or interruption | Clear held controls and prevent time jumps. | Pause offline and resume explicitly. Online authority continues. |
 | Disconnect or leave | Distinguish interruption, deliberate exit and an official result. | Allow validated rejoin where possible. Timings and penalties remain open. |
 | Inactivity | Communicate state and let the authority decide. | Warn before any action. No automatic ranked penalty in this plan. |

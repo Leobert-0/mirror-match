@@ -7,6 +7,7 @@ body {
 }
 
 #arena {
+  position: relative;
   /* Keep Phaser's centering margins inside the viewport. */
   display: flow-root;
   width: 100vw;
@@ -56,7 +57,7 @@ a { color: var(--primary); }
 #fire { width: auto; padding: 0 .55em; background: var(--local); }
 #fire.pressed { background: var(--primary); }
 
-.movement::after, .skill::after {
+.movement::after {
   content: "";
   height: 1.35em;
   width: 1px;
@@ -95,8 +96,14 @@ button {
 }
 
 button:hover { background: var(--panel); }
+button:disabled { color: var(--muted); cursor: default; background: transparent; }
+.skill { min-width: 12em; }
+.skill svg { width: 1.18em; height: 1.18em; fill: var(--local); }
+.skill:disabled svg { fill: currentColor; }
+.skill:disabled .bolt, .skill:enabled .lock { display: none; }
+.skill:disabled #fire { background: var(--muted); box-shadow: none; }
 button:focus-visible { outline: 2px solid var(--focus); }
-button:active kbd, kbd.pressed {
+button:enabled:active kbd, kbd.pressed {
   transform: translateY(.12em);
   background: var(--primary);
   box-shadow: none;
@@ -109,3 +116,129 @@ button:active kbd, kbd.pressed {
   height: 1px;
   overflow: hidden;
 }
+
+#start:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10vw;
+  background:
+    linear-gradient(95deg, var(--backing), rgb(16 27 45 / 86%) 28%, transparent 70%),
+    url('../assets/river.png') center / cover;
+  font-size: clamp(12px, min(1.7vw, 3vh), 26px);
+}
+
+.eyebrow, .hero-preview span {
+  color: var(--local);
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  font-size: .88em;
+  font-weight: 800;
+}
+
+.eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: .65em;
+  height: .65em;
+  margin: 0 .75em .08em .12em;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+h1, #outcome {
+  margin: .16em 0 .24em;
+  text-transform: uppercase;
+  font: italic 1000 min(8.6vw, 15vh)/.89 "Arial Black", system-ui, sans-serif;
+  letter-spacing: -.055em;
+  text-shadow: 0 .06em var(--backing);
+}
+
+h1 span { color: var(--primary); }
+.intro p { margin: 0 0 1.6em; }
+
+.primary {
+  min-width: 9em;
+  padding: .56em 1.5em;
+  color: var(--backing);
+  border-radius: .5em;
+  background: var(--primary);
+  box-shadow: 0 .18em var(--backing), inset 0 -.15em rgb(0 0 0 / 14%);
+  font-weight: 900;
+  font-size: 1.18em;
+}
+
+.primary::after {
+  content: "";
+  border: .32em solid transparent;
+  border-left: .48em solid currentColor;
+}
+
+.primary:hover { background: var(--text); }
+.primary:focus-visible { outline-offset: .24em; }
+.primary:active { transform: translateY(.1em); }
+
+.hero-preview {
+  position: relative;
+  width: min(31vw, 54vh);
+  aspect-ratio: 1;
+  background: url('../assets/heroes.png') left center / 200% auto no-repeat;
+  filter: drop-shadow(0 .4em .2em rgb(16 27 45 / 45%));
+}
+
+.hero-preview span {
+  position: absolute;
+  left: 57%;
+  top: 102%;
+  transform: translateX(-50%);
+  background: var(--backing);
+  white-space: nowrap;
+  border-radius: .4em;
+  padding: .45em .9em;
+}
+
+#loading, #phase, #result {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--backing);
+  border-radius: .55em;
+  text-align: center;
+  margin: 0;
+}
+
+#loading, #phase {
+  font-weight: 900;
+  padding: .2em .85em;
+  color: var(--primary);
+}
+
+#phase {
+  top: calc(50% - var(--field-height) * .452);
+  font-size: calc(var(--field-height) * .042);
+}
+
+#phase:empty { display: none; }
+
+#result {
+  min-width: 12em;
+  padding: .65em 2em 1em;
+  border: .12em solid var(--panel);
+  box-shadow: 0 .3em rgb(0 0 0 / 40%), 0 0 0 100vmax rgb(16 27 45 / 40%);
+  font-size: min(1.7vw, 2.8vh);
+}
+
+#outcome {
+  font-size: 2.4em;
+  color: var(--primary);
+  outline: none;
+}
+
+#outcome[data-outcome="DEFEAT"] { color: var(--rival); }
+#outcome[data-outcome="DRAW"] { color: var(--text); }
+#replay { margin: .65em auto 0; font-size: max(12px, 1em); }

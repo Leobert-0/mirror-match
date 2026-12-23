@@ -106,7 +106,13 @@ Validate finite numbers, ordered bounds, legal directions, positive usable speed
 
 **Item 03.** The fixture starts active. A fresh Space edge is consumed on the next fixed step. Clear pending input on blur, visibility change, shutdown or seat swap. After movement, `src/core/projectiles.ts` checks existing bolts against the previous and current poses, splitting at hero stops and shield turns. It clips travel to lifetime, range and world exit at the bolt center. The earliest valid contact consumes each shot. Only then can `stepDuel` sample the guide's `launchPose` and create a bolt for the next interval.
 
-Each step returns events keyed by shot ID and kind. The scene reads every step even in a multi-step frame. Impact marks retain the world position of the bolt center and project again on seat changes. A new duel starts with full HP, no shots and ID 1. At zero HP the fixture clears remaining bolts and disallows casts. Phase transitions and sealing a result belong to item 04.
+Each step returns events keyed by shot ID and kind. The scene reads every step even in a multi-step frame. Impact marks retain the world position of the bolt center and project again on seat changes. A new duel starts with full HP, no shots and ID 1. At zero HP the fixture clears remaining bolts and disallows casts.
+
+**Item 04.** Preparation waits for Play. Loading waits for verified Phaser textures and successful initialization. Neither consumes game time. A loader failure offers Retry. Once ready, `ArenaView` supplies one call to `match.advance` per fixed step. `src/core/match.ts` derives durations and motion intervals from the same configured step rate. `advanceDuel` accepts actions for either or both seats in one interval. `stepDuel` remains a single-seat helper for lower-level fixtures.
+
+The input adapter drops locked presses at capture. The simulation independently ignores attacks in every countdown interval, including the interval ending at the activation boundary. The first new press after activation can release at the next step. All existing hits in one step resolve before the match freezes a winner or draw and enters ending. Results preserve that same record. `localOutcome` projects it by viewing seat.
+
+Play Again replaces the match and accumulator, clears input and impacts and retains the viewer. The scene reuses loaded textures and one set of listeners. Projectile graphics retire when the corresponding shots leave state. UI text and effect durations cannot advance phases.
 
 Use a fixed simulation step with an accumulator for elapsed foreground time. Keep the chosen duration configurable. Record durations and rates with explicit units. Rendering can interpolate between completed states. Keep the local arrow and projectile release on the same simulation sample. Never use an animation callback to authorize damage or a browser interval to decide a winner.
 

@@ -35,6 +35,10 @@ export function ImpactView(scene: Scene, width: number, height: number) {
 
   return {
     show,
+    clear() {
+      for (const effect of active.values()) effect.mark.destroy()
+      active.clear()
+    },
     update(viewer: Seat, elapsedMs: number) {
       for (const [id, effect] of active) {
         if (effect.leftMs <= 0) {

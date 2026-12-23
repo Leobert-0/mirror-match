@@ -4,7 +4,7 @@ Two heroes face each other across a river. In this desktop browser prototype, yo
 
 ![A cyan aim arrow sweeps above a knight on the lower bank. A floating shield crosses the river between the knight and the rival mage.](docs/river-arena.png)
 
-**Phase 1 · Item 03** — Press **Space** as the cyan arrow lines up. A clear hit takes 25 HP, a shield interception shows **Blocked** and a miss disappears quietly. Both heroes start with 100 HP. The rival stays in place until you switch seats. Reload the page to retry at zero HP.
+**Phase 1 · Item 04** — Choose **Play** and move during the three-second countdown. Once **FIGHT!** appears, tap **Space** as the cyan arrow lines up. A clear hit takes 25 HP, a shield interception shows **Blocked** and a miss disappears quietly. Both heroes start with 100 HP. The rival stays in place until you switch seats. At zero HP, check the result from either seat and choose **Play Again**.
 
 ## Run locally
 
@@ -17,7 +17,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite in a desktop browser. The arena loads immediately. No account, game server or API key is required.
+Open the local URL printed by Vite in a desktop browser. No account, game server or API key is required.
 
 ## Controls
 
@@ -25,7 +25,7 @@ Open the local URL printed by Vite in a desktop browser. The arena loads immedia
 | --- | --- |
 | Hold **←** or **→** | Move along the lower bank |
 | Release the arrows or hold both | Stop |
-| Tap **Space** | Fire once along the current arrow |
+| Tap **Space** or click **Fire** | Fire once along the current arrow after countdown. Release and press again if you held Space early. |
 | Press **V** or click **Switch seat** | Change which hero you control |
 
 Try moving the knight to the far right and switching seats. The knight stays on the right, now on the upper bank. You control the mage below. Press **→** again and the mage moves right too. The sweep and shield keep moving through the switch. The mouse cannot steer the arrow.
@@ -34,6 +34,7 @@ Try moving the knight to the far right and switching seats. The knight stays on 
 
 - **Movement** — [Plain TypeScript rules](src/core/arena.ts) keep each hero on a fixed horizontal track and stop the whole body at the edges. [Arena settings](src/content/training.ts) control speed, dimensions and spawns.
 - **Timing** — A [fixed clock](src/client/fixed-clock.ts) advances movement, both aim angles and the river blocker in 120 steps per second. It limits catch-up after stalls.
+- **Match** — [Match rules](src/core/match.ts) lock early attacks and seal one result after all contacts in a step. Simultaneous eliminations count as a draw. Replay resets combat and keeps the current viewing seat.
 - **Shots** — [Projectile rules](src/core/projectiles.ts) follow the bolt and moving targets between steps. The first contact consumes the bolt.
 - **Turns** — The [duel rules](src/core/duel.ts) preserve travel through each reversal. If the arrow is one degree from its limit and travels three degrees, it ends two degrees back into the arc.
 - **Perspective** — [Seat projection](src/client/projection.ts) reflects only the vertical coordinate. Phaser draws both views from the same world positions and fits the full arena on resize.
@@ -47,10 +48,10 @@ Try moving the knight to the far right and switching seats. The knight stays on 
 | `npm run build` | Type-check and create a production build in `dist/` |
 | `npm run preview` | Serve the production build locally after building |
 
-The [test plan](context/test-plan.md#reproducing-item-03) includes a hands-on check for both seats. The [QA log](context/progress-tracker.md#device-qa-log) records the tested desktop browsers, viewport sizes and limitations.
+The [test plan](context/test-plan.md#reproducing-item-04) includes a hands-on check for both seats. The [QA log](context/progress-tracker.md#device-qa-log) records the tested desktop browsers, viewport sizes and limitations.
 
 ## Roadmap
 
-The next milestone adds countdown, results and replay. The first complete duel will pit a player against a local AI opponent. Mobile controls and online matches come in later phases.
+The next milestone adds a rule-based opponent that moves and fires under the same rules as the player. Mobile controls and online matches come in later phases.
 
 [Build plan](context/build-plan.md) · [Progress tracker](context/progress-tracker.md) · [Combat rules](context/combat-systems.md) · [Architecture](context/architecture.md) · [Artwork and provenance](src/assets/README.md)
