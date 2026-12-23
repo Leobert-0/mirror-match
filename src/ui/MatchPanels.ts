@@ -1,14 +1,23 @@
 import type { Seat } from '../core/arena.ts'
 import { localOutcome, type Match } from '../core/match.ts'
 
-export function MatchPanels(replay: () => void) {
+export function MatchPanels(replay: () => void, resume: () => void) {
   const banner = document.querySelector<HTMLElement>('#phase')!
   const result = document.querySelector<HTMLElement>('#result')!
   const heading = document.querySelector<HTMLElement>('#outcome')!
   const again = document.querySelector<HTMLButtonElement>('#replay')!
+  const pause = document.querySelector<HTMLElement>('#pause')!
+  const paused = document.querySelector<HTMLElement>('#paused')!
+  const resumeButton = document.querySelector<HTMLButtonElement>('#resume')!
   again.addEventListener('click', replay)
+  resumeButton.addEventListener('click', resume)
 
   return {
+    setPaused(value: boolean) {
+      banner.hidden = value
+      pause.hidden = !value
+      if (value) paused.focus({ preventScroll: true })
+    },
     place(height: number) {
       banner.style.setProperty('--field-height', `${height}px`)
     },
@@ -33,6 +42,9 @@ export function MatchPanels(replay: () => void) {
     },
     destroy() {
       again.removeEventListener('click', replay)
+      resumeButton.removeEventListener('click', resume)
+      pause.hidden = true
+      banner.hidden = false
       result.hidden = true
       banner.textContent = ''
     },

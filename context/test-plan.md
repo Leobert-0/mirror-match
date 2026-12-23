@@ -69,6 +69,14 @@ Use constructed fixture values independent of release balance. A strictly center
 4. To win, lead the AI or anticipate an edge pause. A reproducible centered run uses fresh presses at about 3.74, 6.57, 8.82 and 14.59 seconds from countdown start. The test uses steps 449, 789, 1059 and 1751. Check that the winning player has 50 HP left.
 5. For a shield interception, move right for about 0.2 s at countdown start and stop. A bot bolt should meet the shield near 12 s. The automated case holds right for 23 steps and checks the consumed shot and unchanged HP.
 
+### Reproducing item 06
+
+1. From a clean copy with Node 24, run `npm ci`, `npm ls --depth=0`, `npm run typecheck`, `npm test`, `npm run build` and `npm run preview`. The [offline duel tests](../tests/offline-duel.test.ts) compare both terminal outcomes across frame schedules and exercise the first frame after a long interruption.
+2. Choose Play and switch tabs while moving during countdown. Wait longer than the remaining countdown. Return and confirm Paused replaces the controls. Press V and movement keys. No seat or position should change. Tab to Resume and press Enter. Movement and fire require fresh input.
+3. Repeat with a bolt crossing the river. Try mouse resume. Compare the last frame before leaving with the first resumed frame. Check the bolt, shield, guide, HP and AI have not jumped. Check a pending Space press never fires by itself. Blur during results must leave the result available.
+4. Run the [AI fixture](#reproducing-item-05) across four rounds with three replays. Include a hit, block and angled miss, both winners, seat changes and a fresh countdown after each replay. Watch for duplicate movement, fire or button behavior.
+5. In both desktop browsers resize during movement, try both track ends from both seats and inspect keyboard focus at compact and wide sizes. At 480 × 320 temporarily lengthen Move to “Move left or right” and Switch seat to “Switch viewing seat”. Confirm all controls and the lower HP plate fit. Repeat the failed shield request and Retry check from item 04 with audio unavailable.
+
 ## Core Acceptance Matrix
 
 | ID | Exercise | Expected evidence |

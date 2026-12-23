@@ -44,9 +44,28 @@ export class ArenaView extends Scene {
     const guide = AimGuide(this)
     const projectiles = ProjectileView(this, arena.height)
     const impacts = ImpactView(this, arena.width, arena.height)
-    const keyboard = bindKeyboard(swapSeat, () => training.match.phase.kind === 'active')
+    const keyboard = bindKeyboard(swapSeat, () => training.match.phase.kind === 'active', () => clock.paused)
     const hints = KeyboardHints(swapSeat, keyboard.requestFire)
-    const panels = MatchPanels(replay)
+    const panels = MatchPanels(replay, resume)
+
+    function interrupt() {
+      keyboard.clear()
+      const phase = training.match.phase.kind
+      if (clock.paused || phase === 'ending' || phase === 'results') return
+      clock.pause()
+      panels.setPaused(true)
+    }
+
+    function visibilityChanged() {
+      if (document.hidden) interrupt()
+    }
+
+    function resume() {
+      if (!clock.paused || document.hidden) return
+      keyboard.clear()
+      clock.resume()
+      panels.setPaused(false)
+    }
 
     function replay() {
       if (training.match.phase.kind !== 'results') return
@@ -57,6 +76,7 @@ export class ArenaView extends Scene {
     }
 
     function swapSeat() {
+      if (clock.paused) return
       keyboard.clear()
       hints.showSeat(training.swapSeat())
     }
@@ -68,10 +88,13 @@ export class ArenaView extends Scene {
     resize()
     hints.showSeat(training.viewer)
     this.scale.on(Scale.Events.RESIZE, resize)
+    window.addEventListener('blur', interrupt)
+    document.addEventListener('visibilitychange', visibilityChanged)
+    if (document.hidden || !document.hasFocus()) interrupt()
 
     const update = (_time: number, deltaMs: number) => {
       const direction = keyboard.direction()
-      clock.advance(deltaMs, () => {
+      const elapsedMs = clock.advance(deltaMs, () => {
         const events = training.advance({ movement: direction, fire: keyboard.takeFire() })
         events.forEach(impacts.show)
       })
@@ -85,22 +108,30 @@ export class ArenaView extends Scene {
       const pose = launchPose(arena, duel, viewer)
       guide(project(pose.origin, viewer, arena.height), projectDirection(pose.direction, viewer), !finished)
       projectiles(duel.shots, viewer)
-      impacts.update(viewer, deltaMs)
+      impacts.update(viewer, elapsedMs)
       hints.showMovement(finished ? 0 : direction)
       hints.showFire(keyboard.firing(), phase.kind === 'active', finished)
       panels.show(match, viewer)
     }
-    this.events.once(Scenes.Events.UPDATE, () => {
+    const showArena = () => {
       loading.hidden = true
       hints.show()
-    })
-    this.events.on(Scenes.Events.UPDATE, update)
-    this.events.once(Scenes.Events.SHUTDOWN, () => {
+    }
+    const cleanup = () => {
+      this.events.off(Scenes.Events.SHUTDOWN, cleanup)
+      this.events.off(Scenes.Events.DESTROY, cleanup)
+      this.events.off(Scenes.Events.UPDATE, showArena)
       this.events.off(Scenes.Events.UPDATE, update)
       this.scale.off(Scale.Events.RESIZE, resize)
+      window.removeEventListener('blur', interrupt)
+      document.removeEventListener('visibilitychange', visibilityChanged)
       keyboard.destroy()
       hints.destroy()
       panels.destroy()
-    })
+    }
+    this.events.once(Scenes.Events.UPDATE, showArena)
+    this.events.on(Scenes.Events.UPDATE, update)
+    this.events.once(Scenes.Events.SHUTDOWN, cleanup)
+    this.events.once(Scenes.Events.DESTROY, cleanup)
   }
 }

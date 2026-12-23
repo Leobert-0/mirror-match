@@ -8,11 +8,11 @@ Update after each [build-plan item](build-plan.md). Keep evidence separate from 
 
 | Field | Status |
 |---|---|
-| Current phase | Phase 1, browser-based core prototype. 5 of 6 phase items verified. |
-| Last completed | 05 Rule-based opponent, 2026-12-23 |
-| In progress | None. Stopped at the item 05 boundary. |
-| Next | 06 Repeatable browser duel |
-| Blocked | No current blocker. Verify interruption recovery and a clean desktop start in item 06. |
+| Current phase | Phase 1 complete, all 6 browser prototype items verified. |
+| Last completed | 06 Repeatable browser duel, 2026-12-23 |
+| In progress | None. Stopped at the Phase 1 boundary. |
+| Next | Phase 2, item 07 Reusable heroes, abilities and cooldowns |
+| Blocked | No current blocker. Combat tuning remains provisional. |
 | Target | One repeatable offline Player vs AI duel in a desktop browser |
 | Evidence | [Tests and desktop browser checks](#device-qa-log). The initial workspace contained planning documents only, without Git metadata or a game build. |
 
@@ -45,7 +45,7 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 - [x] 03 One projectile and three outcomes
 - [x] 04 Countdown, results and reset
 - [x] 05 Rule-based opponent
-- [ ] 06 Repeatable browser duel
+- [x] 06 Repeatable browser duel
 
 ### Phase 2 — Improved Combat Systems
 
@@ -88,7 +88,7 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 | Arena and horizontal movement | 1 | Item 01 verified with stationary rival and two viewing seats |
 | Automatic sweep and moving blocker | 1 | Item 02 verified, interception checked in item 03. |
 | Projectile and results | 1 | Item 03 projectile and item 04 results verified for both seats. |
-| Simple rule-based opponent and match interface | 1 | Item 05 verified with Player vs AI, both outcomes and replay. Desktop recovery checks pending. |
+| Simple rule-based opponent and match interface | 1 | Items 05–06 verified with Player vs AI, both outcomes, replay and desktop interruption recovery. |
 | Multiple abilities, cooldowns and expanded AI | 2 | Planned |
 | Responsive controls and web deployment | 3 | Planned |
 | Authoritative Classic rooms | 4 | Planned |
@@ -108,6 +108,11 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 | Reference interpretation | Treat screenshot layout as visual guidance. No approved economy, brand, timer or slot count. | Preserve original content and open decisions | [Design](../design.md) |
 
 ## Decisions Made During Build
+
+### 2026-12-23 · Item 06 · offline interruption trial
+
+- **Q18.** During countdown or active play, blur or a hidden tab suspends the local clock. Resume explicitly. Clear movement and pending attacks on both boundaries and ignore the first resumed frame delta. Preserve the match and do not overlay a sealed result.
+- Show Paused and Resume in the control strip to keep the frozen shot and guide visible. A centered panel obscured a live bolt during QA. Tighten horizontal spacing at widths up to 540 px after longer labels overflowed the 480 px viewport.
 
 ### 2026-12-23 · Item 05 · provisional opponent
 
@@ -198,6 +203,35 @@ These are reversible trials. The Q entries below remain open for balance and pro
 | Q33 | Seat projection and coordinate units | Consistent motion and mirrored feedback | Try vertical reflection only and preserve screen x for both players | Trial 01 |
 
 ## Device QA Log
+
+### 2026-12-23 · Item 06 · local build based on a443390
+
+Windows, Node 24.11.1, npm 11.6.2. Baseline 38/38 and production build passed. Used an isolated copy of source, tests, manifest, lockfile and build inputs without existing dependencies or output. Tested the production preview using external Playwright. See [reproduction](test-plan.md#reproducing-item-06) and [clock and full-duel regression tests](../tests/offline-duel.test.ts).
+
+| Command | Observed output |
+|---|---|
+| `npm ci --no-audit --no-fund` | added 22 packages in 7s |
+| `npm ls --depth=0` | @types/node 24.19.5, phaser 4.3.0, typescript 7.1.2, vite 8.4.5 |
+| `npm run typecheck` | `tsc --noEmit` exited 0 |
+| `npm test` | 41 tests, 41 pass, 0 fail, 0 skipped |
+| `npm run build` | 29 modules transformed. JS 1,565.59 kB, 419.39 kB gzip. Existing warning for chunks above 500 kB. |
+| `npm run preview -- --port 4196 --strictPort` | Local production preview on port 4196. No lint script. |
+
+| Desktop browser matrix | Chromium 159 headless | Firefox 159 headless |
+|---|---|---|
+| 1280 × 720, controlled frames, audio unavailable | Four rounds, three replays, defeat and victory twice each | Same results with reduced motion |
+| 480 × 320, 640 × 360, 800 × 600, 854 × 480, 1280 × 720, 1440 × 640 | Fit, resize, both endpoints, longer controls and visible focus passed | Same checks passed |
+| Visibility and recovery | Native tab switch with browser focus emulation disabled. Also simulated hide/show during countdown and flight. | Simulated hide/show during countdown and flight. No native tab switch claim. |
+| Failed shield SVG and Retry | Error appeared before combat. Restored request, retried and played. | Same result. Repeated after waiting for Retry navigation to finish before checking the loading message. |
+
+| Phase 1 checks | Evidence |
+|---|---|
+| T01–T05, T16 desktop, T18 | Movement, guide, shield turns, live angled seat projection and release tests passed. Longer labels initially exceeded the 480 px viewport by about 10 px per side. After the spacing change, both browsers fit the actions. Minimum measured lower plate clearance exceeded 8 px. |
+| T06–T08, T19 | Both terminal states and event logs matched at 15, 30, 60, 144 Hz and irregular pacing with repeated suspensions. Swept contacts, expiry, grazing and ties passed. Observed hit, shield interception and angled miss in Chromium. |
+| T09–T14, T20 | Locked presses, first fresh attack, AI patrol, wins for both seats, simultaneous draw in both shot orders and clean replay passed in the rule suite. Both browsers repeated legal victories and idle defeats with keyboard seat changes. |
+| T21 | Frozen canvas matched on return and on the first resumed frame after a simulated 50 s gap. Verified explicit resume, cleared keys, no delayed shot or catch-up damage, and results remaining accessible. A Chromium test harness exposed the Phaser instance to check listener counts. Three scene restarts kept counts stable. Destroy removed the game's keyboard, blur, visibility and button listeners. |
+
+T15 awaits item 07 cooldowns. T17 awaits multiplayer. No physical-device, sustained performance or difficulty study. Health, damage, sweep, AI and timing settings remain trials.
 
 ### 2026-12-23 · Item 05 · local build based on 8b6251b
 

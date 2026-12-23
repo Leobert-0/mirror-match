@@ -38,7 +38,7 @@ Give each screen a single obvious next action. Back returns to the prior menu wi
 | Mouse | Navigate menus and optionally press enabled UI controls. Pointer coordinates do not determine launch direction. |
 | Mobile touch | Track each finger independently. Permit moving with one finger and pressing a skill with another. Support safe cancellation outside the control. |
 | Rebinding | Display the current binding, flag conflicts and allow reset. Refresh the HUD when a change is accepted. |
-| Focus loss | Clear held movement and pending casts. Restore a safe focus target and require fresh input after return. |
+| Focus loss | Clear held movement and pending casts. In an offline countdown or fight, replace controls with Paused and Resume. Keep the arena visible. Require explicit resume and fresh input. |
 
 Buttons provide keyboard focus, press feedback and a named unavailable state. Pressing a disabled tile never queues a launch or consumes a cooldown. A cooldown shows remaining time while positive, then clears only on authoritative readiness. Avoid a rounded zero that appears ready early. During countdown display phase lock instead of a fabricated cooldown.
 
