@@ -1,0 +1,121 @@
+import type { Point, Seat } from './arena.ts'
+import type { Duel, DuelRules } from './duel.ts'
+
+export interface Bolt {
+  readonly speedUnitsPerSec: number
+  readonly radius: number
+  readonly damage: number
+  readonly range: number
+  readonly lifetimeSec: number
+}
+
+export interface Shot extends Bolt {
+  readonly id: number
+  readonly owner: Seat
+  readonly origin: Point
+  readonly direction: Point
+  position: Point
+  ageSec: number
+}
+
+export type ShotEvent = Readonly<{
+  id: number
+  owner: Seat
+  point: Point
+  kind: 'launch' | 'hit' | 'block'
+}>
+
+function positionAt(shot: Shot, elapsed: number): Point {
+  const distance = (shot.ageSec + elapsed) * shot.speedUnitsPerSec
+  return {
+    x: shot.origin.x + shot.direction.x * distance,
+    y: shot.origin.y + shot.direction.y * distance,
+  }
+}
+
+// Solve |offset + relativeVelocity * t|² = radius² on one constant-speed leg.
+// Times are seconds relative to the start of this step. Infinity means no contact.
+function contact(
+  shot: Shot, start: number, end: number, x: number, y: number, speedX: number, radius: number,
+): number {
+  const p = positionAt(shot, start)
+  const dx = p.x - x
+  const dy = p.y - y
+  const vx = shot.direction.x * shot.speedUnitsPerSec - speedX
+  const vy = shot.direction.y * shot.speedUnitsPerSec
+  const combined = shot.radius + radius
+  const gap = dx * dx + dy * dy - combined * combined
+  if (gap <= 0) return start
+  const approach = -(dx * vx + dy * vy)
+  if (approach <= 0) return Infinity
+  // Compute the discriminant from perpendicular distance to preserve grazes.
+  const cross = dx * vy - dy * vx
+  const limit = (vx * vx + vy * vy) * combined * combined
+  const discriminant = limit - cross * cross
+  if (discriminant < -Number.EPSILON * 8 * limit) return Infinity
+  const time = start + gap / (approach + Math.sqrt(Math.max(0, discriminant)))
+  // Accumulated age and leg duration can differ by a few ulps at exact expiry.
+  const tolerance = 8 * Number.EPSILON * Math.max(1, shot.ageSec, end)
+  return time <= end + tolerance ? Math.min(time, end) : Infinity
+}
+
+function blockerContact(shot: Shot, body: DuelRules['blocker'], before: Duel['blocker'], end: number) {
+  let { value: x, direction } = before
+  let start = 0
+  while (start <= end) {
+    const limit = direction === 1 ? body.maxX : body.minX
+    const velocity = direction * body.speedUnitsPerSec
+    const turn = start + (limit - x) / velocity
+    const time = contact(shot, start, Math.min(end, turn), x, body.y, velocity, body.radius)
+    if (time !== Infinity || turn >= end) return time
+    start = turn
+    x = limit
+    direction = direction === 1 ? -1 : 1
+  }
+  return Infinity
+}
+
+function heroContact(shot: Shot, rules: DuelRules, from: Point, to: Point, end: number) {
+  const velocity = Math.sign(to.x - from.x) * rules.speedUnitsPerSec
+  if (!velocity) return contact(shot, 0, end, from.x, from.y, 0, rules.radius)
+  const stop = (to.x - from.x) / velocity
+  const time = contact(shot, 0, Math.min(stop, end), from.x, from.y, velocity, rules.radius)
+  if (time !== Infinity || stop >= end) return time
+  return contact(shot, stop, end, to.x, to.y, 0, rules.radius)
+}
+
+function exitDistance(start: number, direction: number, size: number) {
+  if (direction === 0) return Infinity
+  return ((direction > 0 ? size : 0) - start) / direction
+}
+
+export function advanceShots(
+  rules: DuelRules, duel: Duel, previous: Pick<Duel, 'positions' | 'blocker'>, stepSec: number,
+): ShotEvent[] {
+  const events: ShotEvent[] = []
+  if (!duel.shots.length) return events
+  const remaining: Shot[] = []
+  for (const shot of duel.shots) {
+    const { origin, direction, owner, id } = shot
+    const target = owner === 'A' ? 'B' : 'A'
+    const distance = Math.min(shot.range,
+      exitDistance(origin.x, direction.x, rules.width),
+      exitDistance(origin.y, direction.y, rules.height))
+    const left = Math.min(shot.lifetimeSec, distance / shot.speedUnitsPerSec) - shot.ageSec
+    const end = Math.min(stepSec, left)
+    const block = blockerContact(shot, rules.blocker, previous.blocker, end)
+    const hit = heroContact(shot, rules, previous.positions[target], duel.positions[target], end)
+    const first = Math.min(block, hit)
+    if (first !== Infinity) {
+      const kind = block <= hit ? 'block' : 'hit'
+      events.push({ kind, id, owner, point: positionAt(shot, first) })
+      if (kind === 'hit') duel.hp[target] = Math.max(0, duel.hp[target] - shot.damage)
+    } else if (left > stepSec) {
+      shot.position = positionAt(shot, stepSec)
+      shot.ageSec += stepSec
+      remaining.push(shot)
+    }
+  }
+  duel.shots = remaining
+  return events
+}

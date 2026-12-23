@@ -25,16 +25,18 @@ Search by responsibility before creating a component. Reuse an existing implemen
 
 ## Built Components
 
-The following versions are built for G-02 through item 02. See the [device QA log](progress-tracker.md#device-qa-log), [movement fixture](test-plan.md#reproducing-item-01), [sweep fixture](test-plan.md#reproducing-item-02) and [art record](../src/assets/README.md).
+The following versions are built for G-02 through item 03. See the [device QA log](progress-tracker.md#device-qa-log), [projectile fixture](test-plan.md#reproducing-item-03) and [art record](../src/assets/README.md).
 
 | Component and path | Inputs and output | Appearance and checks | Deferred variants |
 |---|---|---|---|
 | ArenaView · `src/client/ArenaView.ts` | Training map, seat, clock, viewport and movement intent. Schedules the local steps and draws the projected match. | Fixed grass and river backdrop, centered fit, both endpoints, resize, unavailable asset and Retry | Alternate themes and later combat layers |
 | HeroView · `src/client/HeroView.ts` | Seat, projected body center and viewer. Displays knight or mage. | Distinct static silhouettes, contact shadow, local ring. Checked idle, horizontal travel, both limits and switch. | Animated poses, G-03 |
-| HeroStatus · `src/ui/HeroStatus.ts` | Local flag selects identity only. | YOU below the local ring clears the sweep. RIVAL stays above with a pointer. Both seats and edges checked. | Numeric HP and fill in item 03, later statuses |
-| AimGuide · `src/client/AimGuide.ts` | Local projected origin and unit direction from the current step. | Open cyan arrow with ink keyline and launch ring. Both limits, movement, resize and seat swap checked. | Countdown and elimination visibility |
-| BlockerView · `src/client/BlockerView.ts` | Projected center, configured radius and direction sign. | Round bronze shield with a short white wake on the trailing side. Both turns and seats checked. | Interception feedback in item 03 |
-| KeyboardHints · `src/ui/KeyboardHints.ts`, `index.html`, `src/ui/arena.css` | Intent, bindings, display height and seat. Emits switch and announces the controlled hero. | `#controls`, `.movement`, `kbd.pressed`, `#swap`, `#identity`. Checked neutral, pressed, opposing keys, visible Tab focus, click, V, narrow strip and blur. | Touch belongs to MovePad |
+| HeroStatus · `src/ui/HeroStatus.ts` | Position, local flag, HP and maximum HP. | Dark plate with upright identity, numeric HP and green fill. YOU below the ring clears the sweep. RIVAL stays above. Checked full, damaged, zero and edge clearance. | Later statuses |
+| AimGuide · `src/client/AimGuide.ts` | Local projected origin, unit direction and visibility. | Open cyan arrow with ink keyline and launch ring. Checked turns, resize, seat swap and hiding at zero HP. | Countdown |
+| BlockerView · `src/client/BlockerView.ts` | Projected center, configured radius and direction sign. | Round bronze shield with a short white wake on the trailing side. Both turns and seats checked. | Alternate themes |
+| ProjectileView · `src/client/ProjectileView.ts` | Live bolts and viewing seat. | Solid cyan outgoing or coral incoming point with ink outline. Checked mid-flight swap, retirement and reduced motion without tail. | Additional skills |
+| ImpactView · `src/client/ImpactView.ts` | Shot event, viewer and elapsed display time. | Coral cross and Hit, white spray and Blocked, no mark on miss. Static marks checked in grayscale. | Audio |
+| KeyboardHints · `src/ui/KeyboardHints.ts`, `index.html`, `src/ui/arena.css` | Intent, availability, bindings, display height and seat. Emits switch and announces the controlled hero. | `#controls`, `.movement`, `.skill`, `#fire`, `kbd.pressed`, `#swap`, `#identity`. Checked pressed, Tab focus, click, V, narrow strip and retry hint. | Touch and skill tile |
 
 ## Shared Style Foundation
 
@@ -45,13 +47,6 @@ Use [design.md](../design.md) and [ui-tokens.md](ui-tokens.md). Prefer a shared 
 ## Planned Components
 
 Paths in the following tables are relative to the indicated proposed directory. Each row is planned, including later variants.
-
-### Arena and effects · `src/client/`
-
-| Component | Proposed file | Input and states | Used by |
-|---|---|---|---|
-| ProjectileView | `ProjectileView.ts` | Shot ID, ownership and position. Outgoing, incoming and retired | G-02 |
-| ImpactView | `ImpactView.ts` | Event ID, location and kind. Hit, block and reduced motion. A miss leaves no hit mark. | G-02 |
 
 ### Match interface · `src/ui/`
 

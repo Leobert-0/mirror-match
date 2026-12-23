@@ -7,6 +7,8 @@ export const colors = {
   primary: '#FFD172',
   local: '#61F2F7',
   rival: '#FF8D7A',
+  health: '#8AE69B',
+  track: '#25394B',
 } as const
 
 export function tint(hex: string) {

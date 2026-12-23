@@ -41,6 +41,14 @@ Use constructed fixture values independent of release balance. A strictly center
 
 ---
 
+### Reproducing item 03
+
+1. Run `npm test`. [Projectile checks](../tests/projectiles.test.ts) cover T03, T05–T08 and T19, including clipped travel, tangency at the range limit, moving targets and opposing shots.
+2. Open the arena and leave both heroes centered. Hold Space as the arrow points straight up with the shield well away. Expect one solid bolt, one Hit mark and 75 rival HP. Release before firing again. Mouse movement cannot steer a bolt.
+3. For a repeatable block, reload and leave both heroes centered. Around 12 seconds of game time the shield approaches center from the left together with the arrow. Fire just before the arrow reaches vertical. Expect a white fan and Blocked with unchanged HP.
+4. Fire at a wide angle with the shield elsewhere and press V during flight. The bolt now heads toward the lower bank, with horizontal travel unchanged. A miss leaves no mark or HP change. Repeat while walking and at the track ends. Check HP clearance at 854 × 480 and 640 × 360.
+5. Try the same actions in grayscale with reduced motion. Check Tab then Space activates the focused seat button only. Click the canvas before firing. Four clear hits to one hero should leave 0 HP and hide the guide. Reload to retry.
+
 ## Core Acceptance Matrix
 
 | ID | Exercise | Expected evidence |

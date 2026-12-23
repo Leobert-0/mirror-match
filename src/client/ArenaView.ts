@@ -4,13 +4,15 @@ import heroesUrl from '../assets/heroes.png'
 import blockerUrl from '../assets/shield.svg?no-inline'
 import { trainingArena as arena, timing } from '../content/training.ts'
 import type { Seat } from '../core/arena.ts'
-import { createDuel, launchPose, stepDuel, type Duel } from '../core/duel.ts'
+import { canFire, createDuel, launchPose, stepDuel, type Duel } from '../core/duel.ts'
 import { bindKeyboard } from '../input/keyboard.ts'
 import { KeyboardHints } from '../ui/KeyboardHints.ts'
 import { createClock } from './fixed-clock.ts'
 import { HeroView } from './HeroView.ts'
 import { AimGuide } from './AimGuide.ts'
 import { BlockerView } from './BlockerView.ts'
+import { ProjectileView } from './ProjectileView.ts'
+import { ImpactView } from './ImpactView.ts'
 import { project, projectDirection } from './projection.ts'
 
 export class ArenaView extends Scene {
@@ -36,8 +38,10 @@ export class ArenaView extends Scene {
     let viewer: Seat = 'A'
     this.add.image(0, 0, 'river').setOrigin(0).setDisplaySize(arena.width, arena.height)
     const blocker = BlockerView(this, arena.blocker.radius)
-    const heroes = { A: HeroView(this, 'A'), B: HeroView(this, 'B') }
+    const heroes = { A: HeroView(this, 'A', arena.maxHp), B: HeroView(this, 'B', arena.maxHp) }
     const guide = AimGuide(this)
+    const projectiles = ProjectileView(this, arena.height)
+    const impacts = ImpactView(this, arena.width, arena.height)
     const keyboard = bindKeyboard(swapSeat)
     const hints = KeyboardHints(swapSeat)
 
@@ -54,14 +58,21 @@ export class ArenaView extends Scene {
 
     const update = (_time: number, deltaMs: number) => {
       const direction = keyboard.direction()
-      clock.advance(deltaMs, stepSec => stepDuel(arena, duel, viewer, direction, stepSec))
+      clock.advance(deltaMs, stepSec => {
+        const events = stepDuel(arena, duel, viewer, direction, stepSec, keyboard.takeFire())
+        events.forEach(impacts.show)
+      })
+      const active = canFire(duel)
       const body = { x: duel.blocker.value, y: arena.blocker.y }
       blocker(project(body, viewer, arena.height), duel.blocker.direction)
-      heroes.A(project(duel.positions.A, viewer, arena.height), viewer)
-      heroes.B(project(duel.positions.B, viewer, arena.height), viewer)
+      heroes.A(project(duel.positions.A, viewer, arena.height), viewer, duel.hp.A)
+      heroes.B(project(duel.positions.B, viewer, arena.height), viewer, duel.hp.B)
       const pose = launchPose(arena, duel, viewer)
-      guide(project(pose.origin, viewer, arena.height), projectDirection(pose.direction, viewer))
+      guide(project(pose.origin, viewer, arena.height), projectDirection(pose.direction, viewer), active)
+      projectiles(duel.shots, viewer)
+      impacts.update(viewer, deltaMs)
       hints.showMovement(direction)
+      hints.showFire(keyboard.firing(), active)
     }
     this.events.on(Scenes.Events.UPDATE, update)
     this.events.once(Scenes.Events.SHUTDOWN, () => {
