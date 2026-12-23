@@ -1,3 +1,4 @@
+import type { Preferences } from './preferences.ts'
 import type { Cue } from './combat-feedback.ts'
 
 // Original one-shot tones. Each note gives start/end Hz, duration and delay in seconds.
@@ -14,10 +15,10 @@ const tones: Record<Cue, readonly Note[]> = {
   DRAW: [[392, 392, 0.18, 0], [392, 392, 0.22, 0.2]],
 }
 
-export function createCombatAudio() {
+export function createCombatAudio(settings: Preferences, persist: () => void) {
   const button = document.querySelector<HTMLButtonElement>('#sound')!
   const voices = new Set<OscillatorNode>()
-  let enabled = true
+  let lastVolume = settings.volume || 100
   let context: AudioContext | undefined
 
   function stop() {
@@ -26,21 +27,21 @@ export function createCombatAudio() {
   }
 
   function update() {
+    const enabled = settings.volume > 0 && !button.disabled
+    if (!enabled) stop()
     button.setAttribute('aria-pressed', String(enabled))
     button.title = button.disabled ? 'Sound unavailable' : enabled ? 'Mute sound' : 'Enable sound'
     button.setAttribute('aria-label', button.disabled ? 'Sound unavailable' : 'Sound effects')
   }
 
   function unavailable() {
-    enabled = false
     button.disabled = true
-    stop()
     update()
   }
 
   // Called directly from a user gesture. Never wait for audio to start the duel.
   function unlock() {
-    if (!enabled) return
+    if (button.disabled || !settings.volume) return
     try {
       context ??= new AudioContext()
       if (context.state !== 'running') void context.resume().catch(unavailable)
@@ -50,7 +51,7 @@ export function createCombatAudio() {
   }
 
   function play(cue: Cue) {
-    if (!enabled || context?.state !== 'running') return
+    if (!settings.volume || button.disabled || context?.state !== 'running') return
     try {
       const now = context.currentTime
       for (const [from, to, duration, delay] of tones[cue]) {
@@ -61,7 +62,7 @@ export function createCombatAudio() {
         voice.frequency.setValueAtTime(from, at)
         voice.frequency.exponentialRampToValueAtTime(to, at + duration)
         gain.gain.setValueAtTime(0, at)
-        gain.gain.linearRampToValueAtTime(0.07, at + 0.006)
+        gain.gain.linearRampToValueAtTime(0.07 * settings.volume / 100, at + 0.006)
         gain.gain.exponentialRampToValueAtTime(0.0001, at + duration)
         voice.connect(gain).connect(context.destination)
         voice.onended = () => voices.delete(voice)
@@ -76,17 +77,20 @@ export function createCombatAudio() {
 
   button.onclick = event => {
     if (event.detail > 0) button.blur()
-    enabled = !enabled
+    if (settings.volume) {
+      lastVolume = settings.volume
+      settings.volume = 0
+    } else settings.volume = lastVolume
     update()
-    if (!enabled) stop()
-    else {
+    persist()
+    if (settings.volume) {
       unlock()
       play('play')
     }
   }
   update()
   return {
-    play, stop, unlock,
+    play, stop, unlock, update,
     destroy() {
       button.onclick = null
       stop()

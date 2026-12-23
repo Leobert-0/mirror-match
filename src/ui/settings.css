@@ -1,0 +1,81 @@
+#preferences {
+  width: min(560px, 92vw, calc(100vw - 2 * max(var(--safe-left), var(--safe-right)) - 16px));
+  box-sizing: border-box;
+  max-height: calc(100dvh - 2 * max(var(--safe-top), var(--safe-bottom)) - 16px);
+  padding: 0;
+  border: 2px solid var(--track);
+  border-radius: 16px;
+  background: var(--backing);
+  color: var(--text);
+  color-scheme: dark;
+  font-size: 15px;
+  accent-color: var(--local);
+}
+#preferences::backdrop { background: rgb(5 13 25 / 76%); }
+#preferences form {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  max-height: calc(100dvh - 2 * max(var(--safe-top), var(--safe-bottom)) - 20px);
+  box-sizing: border-box;
+  padding: 12px 20px 0;
+}
+#preferences footer {
+  padding-block: 6px 10px;
+  border-top: 1px solid var(--track);
+}
+#preferences header, #preferences footer, #preferences label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#preferences h2 { margin: 0; font-size: 1.6em; }
+#preferences #cancel { font-size: 1.6em; padding: 0; }
+#preferences button, #preferences label { min-height: 48px; min-width: 48px; }
+#preferences button { padding-inline: .7em; }
+#preferences footer { margin-top: 12px; }
+#preferences .primary { min-width: 7em; }
+#preferences button:disabled { background: var(--track); box-shadow: none; }
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  overflow-y: auto;
+  padding: 2px;
+}
+.options fieldset { min-width: 0; margin: 0; border: none; padding: 0; }
+.options legend {
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-size: .82em;
+  color: var(--local);
+  margin: 10px 0;
+}
+.options select {
+  width: 6em;
+  padding: .5em;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 2px solid var(--track);
+  border-radius: .45em;
+}
+.options [aria-invalid="true"] { border-color: var(--rival); }
+#conflict { font-size: .9em; color: var(--rival); margin: 0; }
+.options input { margin: 0; cursor: pointer; }
+.options input[type="checkbox"] { height: 1.25em; width: 1.25em; }
+#preferences label:has(input) { justify-content: start; cursor: pointer; }
+#volume { width: 100%; height: 32px; }
+@media (max-height: 460px) {
+  #preferences form { padding-top: 0; }
+  #preferences footer { margin-top: 2px; }
+  .options legend { margin: 0 0 4px; }
+  #preferences label { min-height: 43px; }
+}
+@media (max-width: 545px) {
+  .options { grid-template-columns: 1fr; gap: 8px; }
+  #preferences form { padding-inline: 12px; }
+  .options fieldset:last-child { grid-row: 1; }
+  #preferences #save { min-width: 5em; }
+  #preferences footer { gap: 0; }
+}
