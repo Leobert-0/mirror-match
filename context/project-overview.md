@@ -78,7 +78,7 @@ Item 07 gives both training heroes a shared Bolt and one distinct second skill, 
 
 ## Pages
 
-Screen IDs link the [interface rules](ui-rules.md) and [component registry](ui-registry.md). Several IDs can share a scene. The table describes planned screens. Item 05 opens with a single Play action for Player vs AI, then G-01 through G-03. The seat switch remains available for testing. Mode selection and other menu destinations remain deferred.
+Screen IDs link the [interface rules](ui-rules.md) and [component registry](ui-registry.md). Several IDs can share a scene. The table describes planned screens. Item 08 offers two shield routes on the Player vs AI start screen, then Play opens G-01 through G-03. The seat switch remains available for testing. Mode selection and other menu destinations remain deferred.
 
 | ID | Screen | First use | Purpose |
 |---|---|---|---|
@@ -101,7 +101,7 @@ From the main menu, Play leads to mode selection. The first version can combine 
 
 ## Core User Flows
 
-1. **Offline.** Play opens Player vs AI with predefined heroes and default stats. Prepare the arena, load required assets, position both heroes and the blocker, then enter countdown.
+1. **Offline.** Choose a shield route and press Play for Player vs AI with predefined heroes and default stats. Prepare the arena, load required assets, position both heroes and the blocker, then enter countdown.
 2. **Countdown.** Allow horizontal movement for both heroes and run the blocker. Reject attacks without damage or cooldown cost. A visible sweep during countdown is proposed.
 3. **Active combat.** Fire, dodge and block. Reducing the opposing hero to zero health is the primary win condition. An active match timer and timeout are open.
 4. **Finish.** Lock combat and finalize one result. Present **VICTORY** or **DEFEAT** from the local viewpoint. Keep exceptional results distinct. Offer Play Again or Main Menu. Later, support mutual rematch.

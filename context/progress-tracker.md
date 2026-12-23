@@ -8,10 +8,10 @@ Update after each [build-plan item](build-plan.md). Keep evidence separate from 
 
 | Field | Status |
 |---|---|
-| Current phase | Phase 2, improved combat systems. Item 07 verified. |
-| Last completed | 07 Reusable heroes, abilities and cooldowns, 2026-12-23 |
+| Current phase | Phase 2, improved combat systems. Items 07–08 verified. |
+| Last completed | 08 AI decisions and blocker configuration, 2026-12-23 |
 | In progress | None. |
-| Next | Phase 2, item 08 AI decisions and blocker configuration |
+| Next | Phase 2, item 09 Combat feedback and regression suite |
 | Blocked | No current blocker. Combat tuning remains provisional. |
 | Target | Improve the offline duel with reusable skills, better AI and readable combat feedback |
 | Evidence | [Tests and desktop browser checks](#device-qa-log). The initial workspace contained planning documents only, without Git metadata or a game build. |
@@ -50,7 +50,7 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 ### Phase 2 — Improved Combat Systems
 
 - [x] 07 Reusable heroes, abilities and cooldowns
-- [ ] 08 AI decisions and blocker configuration
+- [x] 08 AI decisions and blocker configuration
 - [ ] 09 Combat feedback and regression suite
 
 ### Phase 3 — Cross-Platform Improvements
@@ -89,7 +89,7 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 | Automatic sweep and moving blocker | 1 | Item 02 verified, interception checked in item 03. |
 | Projectile and results | 1 | Item 03 projectile and item 04 results verified for both seats. |
 | Simple rule-based opponent and match interface | 1 | Items 05–06 verified with Player vs AI, both outcomes, replay and desktop interruption recovery. |
-| Multiple abilities, cooldowns and expanded AI | 2 | Item 07 verified with both kits and independent cooldowns. Dodge and blocker trials await item 08. |
+| Multiple abilities, cooldowns and expanded AI | 2 | Items 07–08 verified with both kits, cooldowns, dodges and timed attacks on two shield routes. |
 | Responsive controls and web deployment | 3 | Planned |
 | Authoritative Classic rooms | 4 | Planned |
 | Persistent heroes, profiles, inventory and loadouts | 5 | Planned |
@@ -108,6 +108,12 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 | Reference interpretation | Treat screenshot layout as visual guidance. No approved economy, brand, timer or slot count. | Preserve original content and open decisions | [Design](../design.md) |
 
 ## Decisions Made During Build
+
+### 2026-12-23 · Item 08 · shield routes and AI timing
+
+- **Q03.** Keep Full river as the default. Fast center travels from x 280 to 1000 at 300 units/s, starting at 880 heading left. This leaves wider edge openings while increasing the number of central crossings. Select before Play and retain the route on replay. No new collision exceptions.
+- **Q14.** Keep 22-step decisions, 88-step endpoint rests and the existing aim tolerance. Test a 125 ms dodge horizon after a 200 ms trial left very few successful centered Bolt timings. Reassess at the next observation. Forecast shield turns separately for each aligned skill's speed. No hidden input or randomness.
+- These values in [training content](../src/content/training.ts) remain provisional. The previous centered win fixture now includes a successful AI dodge. Use the [updated timings](test-plan.md#reproducing-item-08).
 
 ### 2026-12-23 · Item 07 · provisional training kits
 
@@ -209,6 +215,19 @@ These are reversible trials. The Q entries below remain open for balance and pro
 | Q33 | Seat projection and coordinate units | Consistent motion and mirrored feedback | Try vertical reflection only and preserve screen x for both players | Trial 01 |
 
 ## Device QA Log
+
+### 2026-12-23 · Item 08 · local build based on d4b0bfe
+
+Windows, Node 24.11.1, npm 11.6.2 on `feat/08-ai-dodges-and-shield-routes`. Baseline 47/47. Final `npm run typecheck`, `npm test` (54/54) and `npm run build` passed. Vite transformed 31 modules. Existing chunk warning remains (1,569.83 kB JS, 421.09 kB gzip). No lint script or dependency changes. See [reproduction](test-plan.md#reproducing-item-08) and [tactics tests](../tests/tactics.test.ts).
+
+| Check | Observed result |
+|---|---|
+| T14 dodge | Against a Bolt released on step 789, continued patrol lost 25 HP. On either seat the AI reversed from x 332 to 266 for 22 steps, kept 100 HP and resumed patrol. Inward dodges at both ends, stopping between two shots, shot expiry, cover and decision intervals passed. |
+| T08/T14/T15 attack | Waited for incoming cover, took a departing opening, chose Dart when Bolt would be intercepted and accounted for a shield reversal. The old 23-step movement fixture no longer yielded a block. A controlled shield starting at x 730 moving left still blocked an AI shot after movement and sweep changed the release. No HP lost. |
+| T06/T09–T13/T18/T20 | Fast center turned on steps 240 and 528 and continued across activation. Both seat fixtures won on step 1938 on Full river and 1829 on Fast center. Idle center losses on steps 2934 and 1990 for A and B respectively. A separate probe moved from center to each of 45 sampled positions during countdown, then idled. All 180 seat and route combinations lost within 25 s of countdown start. |
+| Desktop preview | External Playwright on port 4197, headless Chromium 159 and Firefox 159 with controlled frames, reduced motion in Firefox. Both routes in both browsers, mouse and keyboard selection, 1280 × 720 dodge, frozen canvas through pause and resume in flight, defeat, V, replay and victory. Start screen fit at 480 × 320, 540 × 300, 640 × 360, 800 × 600, 854 × 480, 1440 × 640 and 1280 × 720. |
+
+No physical mobile checks or human difficulty study. Item 09 remains open.
 
 ### 2026-12-23 · Item 07 · local build based on 96b70ef
 

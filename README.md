@@ -4,7 +4,9 @@ Two heroes face each other across a river. In this desktop browser prototype, yo
 
 ![A cyan aim arrow sweeps above a knight on the lower bank. A floating shield crosses the river between the knight and the rival mage.](docs/river-arena.png)
 
-**Phase 2 · Item 07** — Choose **Play** to duel a local AI opponent. Move during the three-second countdown. Once **FIGHT!** appears, tap **Space** or **F** as the cyan arrow lines up. Aim ahead of the moving rival or catch it during a pause at either end. Dodge the incoming coral bolts. Each hero starts with 100 HP. The shield can stop every skill. Choose **Play Again** to retry.
+**Phase 2 · Item 08** — Pick a shield route and choose **Play** to duel a local AI opponent. **Full river** covers nearly the entire channel. **Fast center** moves faster and leaves wider openings at the edges.
+
+Move during the three-second countdown. Once **FIGHT!** appears, tap **Space** or **F** as the cyan arrow lines up. Aim ahead of the moving rival or catch it during a pause at either end. Dodge the incoming coral bolts. Each hero starts with 100 HP. The shield can stop every skill. Choose **Play Again** to retry with the same route. Reload to change routes.
 
 ## Run locally
 
@@ -43,7 +45,7 @@ Switching seats transfers the AI to the other hero. Both heroes keep their world
 - **Timing** — A [fixed clock](src/client/fixed-clock.ts) advances movement, both aim angles and the river blocker in 120 steps per second. It limits catch-up after stalls.
 - **Match** — [Match rules](src/core/match.ts) lock early attacks and seal one result after all contacts in a step. Simultaneous eliminations count as a draw. Replay resets combat and keeps the current viewing seat.
 - **Shots** — [Projectile rules](src/core/projectiles.ts) follow the bolt and moving targets between steps. The first contact consumes the bolt.
-- **Opponent** — The [AI controller](src/ai/opponent.ts) checks its own sweep, your position and the shield. It can miss or get blocked. Both controllers submit the same movement and fire requests.
+- **Opponent** — The [AI controller](src/ai/opponent.ts) checks where the shield will be when its shot crosses the river. It can briefly reverse or stop to dodge a visible threat. A late reaction can still cost it a hit. Both controllers submit the same movement and fire requests.
 - **Turns** — The [duel rules](src/core/duel.ts) preserve travel through each reversal. If the arrow is one degree from its limit and travels three degrees, it ends two degrees back into the arc.
 - **Perspective** — [Seat projection](src/client/projection.ts) reflects only the vertical coordinate. Phaser draws both views from the same world positions and fits the full arena on resize.
 
@@ -56,10 +58,10 @@ Switching seats transfers the AI to the other hero. Both heroes keep their world
 | `npm run build` | Type-check and create a production build in `dist/` |
 | `npm run preview` | Serve the production build locally after building |
 
-The [test plan](context/test-plan.md#reproducing-item-07) includes a hands-on check for both seats and tab recovery. The [QA log](context/progress-tracker.md#device-qa-log) records the tested desktop browsers, viewport sizes and limitations.
+The [test plan](context/test-plan.md#reproducing-item-08) includes a hands-on check for both seats and tab recovery. The [QA log](context/progress-tracker.md#device-qa-log) records the tested desktop browsers, viewport sizes and limitations.
 
 ## Roadmap
 
-Item 08 adds AI dodge decisions and configurable blocker behavior. Mobile controls and online matches come in later phases.
+Item 09 focuses on combat feedback and regression coverage. Mobile controls and online matches come in later phases.
 
 [Build plan](context/build-plan.md) · [Progress tracker](context/progress-tracker.md) · [Combat rules](context/combat-systems.md) · [Architecture](context/architecture.md) · [Artwork and provenance](src/assets/README.md)

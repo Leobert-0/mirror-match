@@ -164,7 +164,49 @@ h1, #outcome, #paused {
 }
 
 h1 span { color: var(--primary); }
-.intro p { margin: 0 0 1.6em; }
+.intro p { margin: 0 0 1.15em; }
+
+.route {
+  display: flex;
+  border: 0;
+  padding: 0;
+  margin: 0 0 1.3em;
+  gap: .5em;
+  font-size: .9em;
+}
+
+.route legend { padding: 0; margin-bottom: .45em; color: var(--muted); }
+.route label {
+  display: flex;
+  gap: .5em;
+  align-items: center;
+  background: var(--panel);
+  border: 2px solid transparent;
+  border-radius: .45em;
+  padding: .48em .75em;
+  cursor: pointer;
+}
+.route input {
+  appearance: none;
+  margin: 0;
+  width: .85em;
+  height: .85em;
+  border: .12em solid var(--muted);
+  border-radius: 50%;
+  font: inherit;
+  cursor: inherit;
+}
+.route input:checked {
+  border-color: var(--local);
+  background: var(--local);
+  box-shadow: inset 0 0 0 .12em var(--panel);
+}
+@media (forced-colors: active) {
+  .route input { appearance: auto; }
+}
+.route label:hover { background: var(--track); }
+.route label:has(:checked) { border-color: var(--local); color: var(--local); }
+.route label:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 3px; }
 
 .primary {
   min-width: 9em;

@@ -1,10 +1,10 @@
 import { createOpponent } from '../ai/opponent.ts'
-import { opponent, timing, trainingArena as arena } from '../content/training.ts'
+import { opponent, timing, trainingArena } from '../content/training.ts'
 import type { Seat } from '../core/arena.ts'
-import { launchPose, type Action } from '../core/duel.ts'
+import { launchPose, type Action, type DuelRules } from '../core/duel.ts'
 import { createMatch } from '../core/match.ts'
 
-export function createTrainingMatch(viewer: Seat) {
+export function createTrainingMatch(viewer: Seat, arena: DuelRules = trainingArena) {
   const match = createMatch(arena, timing)
   const botSeat = () => viewer === 'A' ? 'B' : 'A'
   let decide = createOpponent(arena, opponent, botSeat())
@@ -25,7 +25,8 @@ export function createTrainingMatch(viewer: Seat) {
       active: phase === 'active',
       ...launchPose(arena, match.duel, rival),
       rival: match.duel.positions[viewer],
-      blockerX: match.duel.blocker.value,
+      blocker: match.duel.blocker,
+      shots: match.duel.shots,
     })
     return match.advance({ [viewer]: player, [rival]: action })
   }
