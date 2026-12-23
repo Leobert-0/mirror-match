@@ -8,11 +8,11 @@ Update after each [build-plan item](build-plan.md). Keep evidence separate from 
 
 | Field | Status |
 |---|---|
-| Current phase | Phase 1, browser-based core prototype. 4 of 6 phase items verified. |
-| Last completed | 04 Countdown, results and reset, 2026-12-23 |
-| In progress | None. Stopped at the item 04 boundary. |
-| Next | 05 Rule-based opponent |
-| Blocked | No current blocker. Trial AI decision timing and error in item 05. |
+| Current phase | Phase 1, browser-based core prototype. 5 of 6 phase items verified. |
+| Last completed | 05 Rule-based opponent, 2026-12-23 |
+| In progress | None. Stopped at the item 05 boundary. |
+| Next | 06 Repeatable browser duel |
+| Blocked | No current blocker. Verify interruption recovery and a clean desktop start in item 06. |
 | Target | One repeatable offline Player vs AI duel in a desktop browser |
 | Evidence | [Tests and desktop browser checks](#device-qa-log). The initial workspace contained planning documents only, without Git metadata or a game build. |
 
@@ -44,7 +44,7 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 - [x] 02 Sweep and moving blocker
 - [x] 03 One projectile and three outcomes
 - [x] 04 Countdown, results and reset
-- [ ] 05 Rule-based opponent
+- [x] 05 Rule-based opponent
 - [ ] 06 Repeatable browser duel
 
 ### Phase 2 — Improved Combat Systems
@@ -88,7 +88,7 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 | Arena and horizontal movement | 1 | Item 01 verified with stationary rival and two viewing seats |
 | Automatic sweep and moving blocker | 1 | Item 02 verified, interception checked in item 03. |
 | Projectile and results | 1 | Item 03 projectile and item 04 results verified for both seats. |
-| Simple rule-based opponent and match interface | 1 | Play, loading, countdown and replay verified. Second seat remains manually controlled until item 05. |
+| Simple rule-based opponent and match interface | 1 | Item 05 verified with Player vs AI, both outcomes and replay. Desktop recovery checks pending. |
 | Multiple abilities, cooldowns and expanded AI | 2 | Planned |
 | Responsive controls and web deployment | 3 | Planned |
 | Authoritative Classic rooms | 4 | Planned |
@@ -108,6 +108,11 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 | Reference interpretation | Treat screenshot layout as visual guidance. No approved economy, brand, timer or slot count. | Preserve original content and open decisions | [Design](../design.md) |
 
 ## Decisions Made During Build
+
+### 2026-12-23 · Item 05 · provisional opponent
+
+- **Q14.** The bot samples every 22 simulation steps (about 183 ms). It rests for four decision intervals at each end and tolerates 10 world units of extra aim error. These repeatable settings in `src/content/training.ts` allow misses and predictable openings. No randomness or difficulty tiers.
+- The bot evaluates the current shield position and does not anticipate a dodge or predict interception. Projectile avoidance remains in item 08. V still exchanges the controlled seats without changing body positions or HP. Replay clears all AI memory.
 
 ### 2026-12-23 · Item 04 · provisional match rules
 
@@ -193,6 +198,20 @@ These are reversible trials. The Q entries below remain open for balance and pro
 | Q33 | Seat projection and coordinate units | Consistent motion and mirrored feedback | Try vertical reflection only and preserve screen x for both players | Trial 01 |
 
 ## Device QA Log
+
+### 2026-12-23 · Item 05 · local build based on 8b6251b
+
+Windows, Node 24.11.1, npm 11.6.2. Baseline 32/32 tests and build passed. Final `npm run typecheck`, `npm test` (38/38) and `npm run build` passed. Vite's existing chunk warning remains (1,564.75 kB JS, 419.16 kB gzip). No lint script or dependency changes. See [opponent tests](../tests/opponent.test.ts) and [manual checks](test-plan.md#reproducing-item-05).
+
+| Check | Observed result |
+|---|---|
+| T09–T11 | Both controllers moved during countdown, the shield continued through activation and repeated early attacks produced no bolt. A fresh press launched on step 361. |
+| T12–T14 | The idle centered hero lost on step 2934. Four legal player presses won on step 1826 with 50 HP remaining. Both seats used the guide, configured damage and speed. Later requests and seat changes preserved the sealed result. |
+| T14 cover and motion | Both endpoints reached. The bot withheld a covered shot and a shield entering a fired bolt's path consumed it without damage. Tuning probes sampled 45 stationary target positions across the track. All lost with the selected settings. This does not establish balance for human play. |
+| T20 replay | Fresh training matches produced identical idle event logs before and after a player win. Play Again reset the AI patrol and decision state. |
+| Browser | External Playwright, headless desktop Chromium 159 and Firefox 159 on production preview. Controlled animation frames at 1280 × 720, held Space through activation, idle defeat, four-press victory, second idle defeat and seat swaps. Normal effects in Chromium, reduced motion in Firefox. Chromium also checked 640 × 360, an intercepted incoming bolt and a live controller swap. Moved incoming Hit text beside the mark after observing overlap with the guide. |
+
+No physical device or human difficulty study. Clean-start and interruption coverage belongs to item 06.
 
 ### 2026-12-23 · Item 04 · local build based on 7551c41
 

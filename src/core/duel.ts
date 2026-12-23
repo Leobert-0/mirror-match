@@ -90,7 +90,8 @@ export function canFire(duel: Duel) {
   return duel.hp.A > 0 && duel.hp.B > 0
 }
 
-export type Actions = Partial<Record<Seat, Readonly<{ movement: Movement; fire?: boolean }>>>
+export type Action = Readonly<{ movement: Movement; fire?: boolean }>
+export type Actions = Partial<Record<Seat, Action>>
 
 // Single-controller shortcut for isolated motion and projectile fixtures.
 export function stepDuel(

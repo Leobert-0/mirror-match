@@ -111,7 +111,9 @@ For Ranked, compare normalized stats, a restricted set of equivalent options and
 
 ## AI Opponent
 
-**Phase 1 proposal.** At simple decision intervals, observe the opponent's position, own sweep, obstacle and approaching shots. Strafe within the track. Reverse near the edges. Fire when the sweep points close to the rival and a crossing looks possible. Let an imperfect estimate miss. A basic AI must move during countdown and be able to eliminate an idle player during combat.
+**Item 05 trial.** Strafe right from spawn, rest at the track boundary, reverse and repeat. Sample the previous completed state at fixed decision intervals and hold movement between them. The AI moves throughout countdown under the same movement rules as the player, including its planned pauses. It requests attacks only during active play.
+
+Estimate alignment from the perpendicular distance between the rival center and the current aim line. Allow the combined hero and bolt radii plus a configurable error margin. Withhold fire when the same line passes within the combined shield and bolt radii of the current shield center. Fire once per alignment, then wait for the aim to leave that window before trying again. The bot predicts neither movement nor the shield's arrival. A legal release can miss or be intercepted. See [Q14 trial settings](progress-tracker.md#decisions-made-during-build).
 
 **Phase 2.** Use projected arrival time to consider dodges and blocking. Tune reaction delay, prediction error, aggressiveness, movement and decision frequency. Keep human and AI rules identical. Never grant the bot hidden input, unrestricted rotation, free cooldown resets or direct damage. Record a seed for repeatable scenarios if randomness is introduced.
 

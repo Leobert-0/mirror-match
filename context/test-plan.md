@@ -16,6 +16,8 @@ Use this alongside the [build plan](build-plan.md). All entries are planned acce
 
 From item 04 onward, choose Play before the earlier browser checks. Movement starts during countdown. Wait for Fire to become ready before shooting. The countdown is part of elapsed game time.
 
+Item 05 replaces the stationary rival in the browser. Use the earlier revisions for manual instructions that require an unmoving target. The isolated rule tests still use controlled seats.
+
 | Fixture | Setup | Isolates |
 |---|---|---|
 | Clear crossing | Align stationary heroes and send an ordinary bolt straight across while the obstacle passes elsewhere. | Aim, single hit and damage |
@@ -58,6 +60,14 @@ Use constructed fixture values independent of release balance. A strictly center
 3. For an easy result, start with both heroes centered. Fire straight up around 4, 6, 8 and 10 seconds from the beginning of countdown. Confirm each clear hit takes 25 HP. At zero, try moving or firing. Expect frozen combat, then VICTORY. Press V to see DEFEAT for the other seat.
 4. Choose Play Again. Confirm the current seat stays below with 100 HP each, centered heroes, initial sweep and shield, locked skill and a fresh countdown. Play three consecutive replays and check for duplicate actions. Repeat from the opposite seat.
 5. Block the shield SVG request in browser tools before Play. Confirm the loading state leads to Retry without starting combat. Restore the request, retry and start normally.
+
+### Reproducing item 05
+
+1. Run `npm test`. [Opponent tests](../tests/opponent.test.ts) exercise the controller and the same training match used by the scene. The exact Space timings are a fixture for the current patrol and should be revisited when tuning changes.
+2. Choose Play. During countdown watch the upper AI travel right and pause near the edge. Hold Space across activation. Verify no deferred player bolt. Release and tap again to shoot. Try moving and switching seats with V. The AI should operate the upper hero in both views.
+3. Start a fresh match and stay centered without firing or switching. Watch the first incoming coral bolt and HP change. Expect DEFEAT after four hits. Check V shows VICTORY for the surviving seat, then Play Again restores both heroes and restarts the patrol.
+4. To win, lead the AI or anticipate an edge pause. A reproducible centered run uses fresh presses at about 3.74, 6.57, 8.82 and 14.59 seconds from countdown start. The test uses steps 449, 789, 1059 and 1751. Check that the winning player has 50 HP left.
+5. For a shield interception, move right for about 0.2 s at countdown start and stop. A bot bolt should meet the shield near 12 s. The automated case holds right for 23 steps and checks the consumed shot and unchanged HP.
 
 ## Core Acceptance Matrix
 

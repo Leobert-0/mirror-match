@@ -33,7 +33,7 @@ export function KeyboardHints(swap: () => void, requestFire: () => void) {
     },
     showSeat(viewer: Seat) {
       const hero = viewer === 'A' ? 'knight' : 'mage'
-      identity.textContent = `Seat ${viewer}. You control the ${hero} on the lower bank.`
+      identity.textContent = `Seat ${viewer}. You control the ${hero} below. The AI controls the upper hero.`
     },
     showFire(pressed: boolean, available: boolean, finished: boolean) {
       fire.classList.toggle('pressed', pressed && available)

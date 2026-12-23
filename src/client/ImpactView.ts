@@ -48,9 +48,13 @@ export function ImpactView(scene: Scene, width: number, height: number) {
         }
         const { x, y } = project(effect.event.point, viewer, height)
         effect.mark.setPosition(x, y)
-        const above = effect.event.kind === 'block' || effect.event.owner !== viewer
-        effect.text.setPosition(
-          Math.max(50, Math.min(width - 50, x)) - x, above ? -46 : 38)
+        if (effect.event.kind === 'hit' && effect.event.owner !== viewer) {
+          // Keep the incoming hit label below the local arrow's sweep.
+          effect.text.setPosition(x < 80 ? 52 : -52, 8)
+        } else {
+          const offset = Math.max(50, Math.min(width - 50, x)) - x
+          effect.text.setPosition(offset, effect.event.kind === 'block' ? -46 : 38)
+        }
         effect.leftMs -= elapsedMs
       }
     },

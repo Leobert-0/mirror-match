@@ -14,7 +14,7 @@ export function HeroStatus(scene: Scene, maxHp: number) {
 
   return (position: Point, local: boolean, hp: number) => {
     group.setPosition(position.x, position.y + (local ? 82 : -86))
-    label.setText(local ? 'YOU' : 'RIVAL')
+    label.setText(local ? 'YOU' : 'AI')
     const color = local ? colors.local : colors.rival
     if (label.style.color !== color) label.setColor(color)
     value.setText(`${hp} HP`)

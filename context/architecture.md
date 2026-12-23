@@ -114,6 +114,10 @@ The input adapter drops locked presses at capture. The simulation independently 
 
 Play Again replaces the match and accumulator, clears input and impacts and retains the viewer. The scene reuses loaded textures and one set of listeners. Projectile graphics retire when the corresponding shots leave state. UI text and effect durations cannot advance phases.
 
+**Item 05.** `src/client/training-match.ts` pairs the local input with the opposite seat's controller before calling `match.advance` once per step. `src/ai/opponent.ts` receives a read-only observation of the last completed step, the active flag, its launch pose, the rival position and the blocker x. Its output is the same `Action` type as player input. It cannot read the pending human action or write combat state. The shared simulation still validates phase, survival and actual release. Ending and results skip AI decisions.
+
+The training controller owns the viewing seat. A swap hands the former player hero to a fresh AI controller while preserving match state. Replay creates a new training match, including fresh decision timing and patrol direction.
+
 Use a fixed simulation step with an accumulator for elapsed foreground time. Keep the chosen duration configurable. Record durations and rates with explicit units. Rendering can interpolate between completed states. Keep the local arrow and projectile release on the same simulation sample. Never use an animation callback to authorize damage or a browser interval to decide a winner.
 
 Cap catch-up work under overload, record the overrun and resynchronize presentation. An interrupted offline session can pause and rebase its clock. In a room, the server remains authoritative. Test step duration, network send cadence and render performance independently.
