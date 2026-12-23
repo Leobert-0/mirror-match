@@ -1,4 +1,4 @@
-import type { Movement, Point } from '../core/arena.ts'
+import type { Movement, Point, Seat } from '../core/arena.ts'
 import type { Action, DuelRules } from '../core/duel.ts'
 
 export interface OpponentSettings {
@@ -10,13 +10,14 @@ export interface OpponentSettings {
 interface Observation {
   readonly step: number
   readonly active: boolean
+  readonly ready: (slot: number) => boolean
   readonly origin: Point
   readonly direction: Point
   readonly rival: Point
   readonly blockerX: number
 }
 
-export function createOpponent(rules: DuelRules, settings: OpponentSettings) {
+export function createOpponent(rules: DuelRules, settings: OpponentSettings, seat: Seat) {
   const { reactionSteps, restSteps, aimErrorUnits } = settings
   if (!Number.isSafeInteger(reactionSteps) || reactionSteps < 1 ||
       !Number.isSafeInteger(restSteps) || restSteps < 0 ||
@@ -24,7 +25,9 @@ export function createOpponent(rules: DuelRules, settings: OpponentSettings) {
     throw new RangeError('Invalid opponent timing or aim error')
   }
 
-  const limit = rules.trackInset + rules.radius
+  const hero = rules.heroes[seat]
+  const target = rules.heroes[seat === 'A' ? 'B' : 'A']
+  const limit = rules.trackInset + hero.radius
   let heading: -1 | 1 = 1
   let movement: Movement = 1
   let nextDecision = 0
@@ -48,11 +51,18 @@ export function createOpponent(rules: DuelRules, settings: OpponentSettings) {
     // The shield can still enter the crossing while the bolt is in flight.
     const missBy = (x: number, y: number) =>
       Math.abs((x - origin.x) * direction.y - (y - origin.y) * direction.x)
-    const aligned = missBy(rival.x, rival.y) <= rules.radius + rules.bolt.radius + aimErrorUnits
-    const covered = missBy(blockerX, rules.blocker.y) <= rules.blocker.radius + rules.bolt.radius
+    const error = missBy(rival.x, rival.y)
+    const cover = missBy(blockerX, rules.blocker.y)
+    let aligned = false
+    for (const [slot, id] of hero.skillIds.entries()) {
+      const { radius } = rules.abilities[id]!.projectile
+      if (error > target.radius + radius + aimErrorUnits) continue
+      aligned = true
+      if (firedOnPass || cover <= rules.blocker.radius + radius || !observation.ready(slot)) continue
+      firedOnPass = true
+      return { movement, slot }
+    }
     if (!aligned) firedOnPass = false
-    if (!aligned || covered || firedOnPass) return { movement }
-    firedOnPass = true
-    return { movement, fire: true }
+    return { movement }
   }
 }

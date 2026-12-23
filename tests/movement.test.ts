@@ -11,13 +11,13 @@ for (const seat of ['A', 'B'] as const) {
     const world = createPositions(arena)
     const rival = seat === 'A' ? 'B' : 'A'
     const { x, y } = arena.spawn[seat]
-    const distance = arena.speedUnitsPerSec * stepSec
+    const distance = arena.heroes[seat].speedUnitsPerSec * stepSec
     moveHero(arena, world, seat, -1, stepSec)
     deepEqual(world[seat], { x: x - distance, y })
     moveHero(arena, world, seat, 0, stepSec)
     deepEqual(world[seat], { x: x - distance, y })
 
-    const margin = arena.trackInset + arena.radius
+    const margin = arena.trackInset + arena.heroes[seat].radius
     for (const direction of [-1, 1] as const) {
       const endX = direction < 0 ? margin : arena.width - margin
       for (let i = 0; i < timing.stepsPerSec * 5; i++) {
@@ -45,7 +45,9 @@ test('T01: release and opposing keys are neutral', () => {
 test('Bad geometry, unsafe spawns and invalid time cannot advance the world', () => {
   const world = createPositions(arena)
   for (const invalid of [
-    { radius: 0 }, { trackInset: -1 }, { speedUnitsPerSec: Infinity }, { width: 100 },
+    { heroes: { ...arena.heroes, A: { ...arena.heroes.A, radius: 0 } } },
+    { heroes: { ...arena.heroes, B: { ...arena.heroes.B, speedUnitsPerSec: Infinity } } },
+    { trackInset: -1 }, { width: 100 },
     { channelHeight: arena.height }, { height: NaN },
     { spawn: { ...world, A: { x: 1, y: world.A.y } } },
     { spawn: { ...world, B: { x: 500, y: arena.height / 2 } } },

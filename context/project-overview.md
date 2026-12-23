@@ -72,7 +72,7 @@ The indicator sweeps automatically between adjustable angular limits at a consta
 
 Phase 1 needs two distinguishable placeholders, one ordinary projectile ability shared by both and one predictable blocker. Grass with a river is a proposed first theme. Ice and water, volcanic rock and lava, desert winds or a magical current are later examples. Keep the same playable geometry when changing art.
 
-Future heroes combine configurable attributes and skills. Three regular skills plus an ultimate is a proposal. The ability count, basic attacks and resources are open. Future items can alter stats or grant conditional effects. Select a hero, inspect skills and attributes, review compatible equipment and confirm a loadout before play. Ranked equipment needs an explicit fairness policy before competitive release.
+Item 07 gives both training heroes a shared Bolt and one distinct second skill, Hammer for the knight and Dart for the mage. Cooldowns run independently. These kits are provisional. Three regular skills plus an ultimate is a proposal. The ability count, basic attacks and resources are open. Future items can alter stats or grant conditional effects. Select a hero, inspect skills and attributes, review compatible equipment and confirm a loadout before play. Ranked equipment needs an explicit fairness policy before competitive release.
 
 ---
 

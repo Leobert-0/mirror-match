@@ -4,7 +4,7 @@ Two heroes face each other across a river. In this desktop browser prototype, yo
 
 ![A cyan aim arrow sweeps above a knight on the lower bank. A floating shield crosses the river between the knight and the rival mage.](docs/river-arena.png)
 
-**Phase 1 · Item 06** — Choose **Play** to duel a local AI opponent. Move during the three-second countdown. Once **FIGHT!** appears, tap **Space** as the cyan arrow lines up. Aim ahead of the moving rival or catch it during a pause at either end. Dodge the incoming coral bolts. Each hero starts with 100 HP and a clear hit takes 25 HP. Choose **Play Again** to retry.
+**Phase 2 · Item 07** — Choose **Play** to duel a local AI opponent. Move during the three-second countdown. Once **FIGHT!** appears, tap **Space** or **F** as the cyan arrow lines up. Aim ahead of the moving rival or catch it during a pause at either end. Dodge the incoming coral bolts. Each hero starts with 100 HP. The shield can stop every skill. Choose **Play Again** to retry.
 
 ## Run locally
 
@@ -25,17 +25,21 @@ Open the local URL printed by Vite in a desktop browser. No account, game server
 | --- | --- |
 | Hold **←** or **→** | Move along the lower bank |
 | Release the arrows or hold both | Stop |
-| Tap **Space** or click **Fire** | Fire once along the current arrow after countdown. Release and press again if you held Space early. |
+| Tap **Space** | Both heroes fire a Bolt for 25 damage. It recovers in 1 second. |
+| Tap **F** as the knight | Hammer is slower and wider. It deals 40 damage and recovers in 3 seconds. |
+| Tap **F** as the mage | Dart is faster and narrower. It deals 20 damage and recovers in 2 seconds. |
 | Press **V** or click **Switch seat** | Change which hero you control |
 | Click **Resume** or Tab to it and press Enter | Continue after switching tabs or losing window focus |
 
+You can also click a ready skill. Each skill recovers independently, so you can fire the other one while waiting. Press again after **Ready** appears. Holding a key never repeats a shot. These numbers are provisional.
+
 Leaving the game during countdown or combat pauses both heroes, the shield and any shots in flight. On return, choose **Resume** and press your controls again. Reloading the page starts over.
 
-Switching seats transfers the AI to the other hero. Both heroes keep their world positions and HP. The shield, sweeps and bolts continue moving. The mouse cannot steer the arrow.
+Switching seats transfers the AI to the other hero. Both heroes keep their world positions, HP and cooldowns. The shield, sweeps and bolts continue moving. The mouse cannot steer the arrow.
 
 ## How it works
 
-- **Movement** — [Plain TypeScript rules](src/core/arena.ts) keep each hero on a fixed horizontal track and stop the whole body at the edges. [Arena settings](src/content/training.ts) control speed, dimensions and spawns.
+- **Movement** — [Plain TypeScript rules](src/core/arena.ts) keep each hero on a fixed horizontal track and stop the whole body at the edges. [Training definitions](src/content/training.ts) set map dimensions, spawns, hero stats and skills.
 - **Timing** — A [fixed clock](src/client/fixed-clock.ts) advances movement, both aim angles and the river blocker in 120 steps per second. It limits catch-up after stalls.
 - **Match** — [Match rules](src/core/match.ts) lock early attacks and seal one result after all contacts in a step. Simultaneous eliminations count as a draw. Replay resets combat and keeps the current viewing seat.
 - **Shots** — [Projectile rules](src/core/projectiles.ts) follow the bolt and moving targets between steps. The first contact consumes the bolt.
@@ -52,10 +56,10 @@ Switching seats transfers the AI to the other hero. Both heroes keep their world
 | `npm run build` | Type-check and create a production build in `dist/` |
 | `npm run preview` | Serve the production build locally after building |
 
-The [test plan](context/test-plan.md#reproducing-item-06) includes a hands-on check for both seats and tab recovery. The [QA log](context/progress-tracker.md#device-qa-log) records the tested desktop browsers, viewport sizes and limitations.
+The [test plan](context/test-plan.md#reproducing-item-07) includes a hands-on check for both seats and tab recovery. The [QA log](context/progress-tracker.md#device-qa-log) records the tested desktop browsers, viewport sizes and limitations.
 
 ## Roadmap
 
-The next milestone begins Phase 2 with reusable hero and ability definitions, multiple abilities and cooldowns. Mobile controls and online matches come in later phases.
+Item 08 adds AI dodge decisions and configurable blocker behavior. Mobile controls and online matches come in later phases.
 
 [Build plan](context/build-plan.md) · [Progress tracker](context/progress-tracker.md) · [Combat rules](context/combat-systems.md) · [Architecture](context/architecture.md) · [Artwork and provenance](src/assets/README.md)

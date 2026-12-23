@@ -38,7 +38,7 @@ test('T04: the launch anchor follows the hero and both local views point across 
     near(initial.direction.y, seat === 'A' ? -1 : 1)
     stepDuel(rules, duel, seat, 1, 0.5)
     const { origin, direction } = launchPose(rules, duel, seat)
-    equal(origin.x, initial.origin.x + rules.speedUnitsPerSec * 0.5)
+    equal(origin.x, initial.origin.x + rules.heroes[seat].speedUnitsPerSec * 0.5)
     equal(origin.y, initial.origin.y)
     const local = project(origin, seat, rules.height)
     const aim = projectDirection(direction, seat)
@@ -53,7 +53,7 @@ test('T04: the launch anchor follows the hero and both local views point across 
 })
 
 test('T04: the sweep can reach the diagonally opposite track endpoint', () => {
-  const horizontal = rules.width - 2 * (rules.trackInset + rules.radius)
+  const horizontal = rules.width - 2 * (rules.trackInset + rules.heroes.A.radius)
   const vertical = rules.spawn.A.y - rules.spawn.B.y - sweep.launchOffset
   const angle = Math.atan2(horizontal, vertical)
   ok(sweep.minRad <= -angle && angle <= sweep.maxRad)

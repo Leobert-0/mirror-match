@@ -54,8 +54,9 @@ a { color: var(--primary); }
   gap: .55em;
 }
 
-#fire { width: auto; padding: 0 .55em; background: var(--local); }
-#fire.pressed { background: var(--primary); }
+#skills { display: flex; gap: .5em; }
+.skill kbd { width: auto; min-width: 1em; padding: 0 .45em; background: var(--local); }
+.skill kbd.pressed { background: var(--primary); }
 
 .movement::after {
   content: "";
@@ -97,11 +98,16 @@ button {
 
 button:hover { background: var(--panel); }
 button:disabled { color: var(--muted); cursor: default; background: transparent; }
-.skill { min-width: 12em; }
+.skill[hidden] { display: none; }
+.skill { background: var(--panel); gap: .35em; padding: .25em .55em; }
+.skill:hover:enabled { background: var(--track); }
+.skill .state { min-width: 4.3em; font-variant-numeric: tabular-nums; color: var(--local); }
+.skill:disabled .state { color: var(--muted); }
+.skill[data-state="cooldown"] .state { color: var(--primary); }
 .skill svg { width: 1.18em; height: 1.18em; fill: var(--local); }
 .skill:disabled svg { fill: currentColor; }
-.skill:disabled .bolt, .skill:enabled .lock { display: none; }
-.skill:disabled #fire { background: var(--muted); box-shadow: none; }
+.skill[data-state="locked"] .glyph, .skill:not([data-state="locked"]) .lock { display: none; }
+.skill:disabled kbd { background: var(--muted); box-shadow: none; }
 button:focus-visible { outline: 2px solid var(--focus); }
 button:enabled:active kbd, kbd.pressed {
   transform: translateY(.12em);
@@ -249,8 +255,21 @@ h1 span { color: var(--primary); }
 #resume { font-size: 1em; padding-block: .45em; }
 #resume:focus-visible { outline-offset: .1em; }
 
-@media (max-width: 540px) {
+@media (max-width: 680px) {
   .movement, #controls button { padding-inline: .35em; gap: .35em; }
   .movement::after { margin-left: .25em; }
-  .skill { min-width: 0; }
+  #controls { width: max-content; max-width: calc(100vw - 1.2em); }
+  .movement, #swap { white-space: normal; line-height: 1.1; }
+  #controls kbd, #skills { flex-shrink: 0; }
+  #skills { gap: .25em; }
+  #controls .skill {
+    display: grid;
+    grid-template-columns: max-content 4.7em;
+    gap: 0 .3em;
+    line-height: 1.1;
+    padding-block: .12em;
+  }
+  .skill kbd { grid-row: 1 / 3; }
+  .skill svg { display: none; }
+  .movement::after { display: none; }
 }

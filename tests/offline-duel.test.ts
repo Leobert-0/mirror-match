@@ -52,8 +52,8 @@ test('T06/T20: both terminal outcomes and event order survive frame changes and 
     const { match } = game
     const log: (ShotEvent & { step: number })[] = []
     const tick = () => {
-      const fire = presses.includes(match.step + 1)
-      for (const event of game.advance({ movement: 0, fire })) log.push({ ...event, step: match.step })
+      const slot = presses.includes(match.step + 1) ? 0 : undefined
+      for (const event of game.advance({ movement: 0, slot })) log.push({ ...event, step: match.step })
     }
     for (let i = 0; match.phase.kind !== 'results' && i < 5000; i++) {
       if (interrupt && i % 100 === 40) {

@@ -1,5 +1,9 @@
 # Arena placeholder art
 
+## Item 07 · skill controls
+
+The skill template in `index.html` reuses the original lock. `src/ui/SkillTile.ts` reuses the Bolt path and adds original Hammer and Dart SVG paths drawn for this prototype. The traveling projectiles reuse the existing Phaser geometry scaled to their configured radii.
+
 ## Item 02 · shield.svg
 
 Original SVG authored directly for this project on 2026-12-21. A stepped bronze rim surrounds a wooden shield. `BlockerView` draws the wake separately and sizes the shield from the configured diameter. The arrow is original Phaser geometry in `AimGuide`. Neither uses external artwork.

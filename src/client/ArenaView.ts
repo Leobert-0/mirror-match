@@ -40,18 +40,23 @@ export class ArenaView extends Scene {
     let clock = createClock(timing.stepsPerSec, timing.maxStepsPerFrame)
     this.add.image(0, 0, 'river').setOrigin(0).setDisplaySize(arena.width, arena.height)
     const blocker = BlockerView(this, arena.blocker.radius)
-    const heroes = { A: HeroView(this, 'A', arena.maxHp), B: HeroView(this, 'B', arena.maxHp) }
+    const heroes = {
+      A: HeroView(this, 'A', arena.heroes.A),
+      B: HeroView(this, 'B', arena.heroes.B),
+    }
     const guide = AimGuide(this)
     const projectiles = ProjectileView(this, arena.height)
     const impacts = ImpactView(this, arena.width, arena.height)
-    const keyboard = bindKeyboard(swapSeat, () => training.match.phase.kind === 'active', () => clock.paused)
-    const hints = KeyboardHints(swapSeat, keyboard.requestFire)
+    const ready = (slot: number) => training.match.skillState(training.viewer, slot).kind === 'ready'
+    const keyboard = bindKeyboard(swapSeat, ready, () => clock.paused)
+    const hints = KeyboardHints(arena, timing.stepsPerSec, swapSeat, keyboard.requestSkill)
     const panels = MatchPanels(replay, resume)
 
     function interrupt() {
       keyboard.clear()
       const phase = training.match.phase.kind
       if (clock.paused || phase === 'ending' || phase === 'results') return
+      hints.cancelPress()
       clock.pause()
       panels.setPaused(true)
     }
@@ -95,7 +100,7 @@ export class ArenaView extends Scene {
     const update = (_time: number, deltaMs: number) => {
       const direction = keyboard.direction()
       const elapsedMs = clock.advance(deltaMs, () => {
-        const events = training.advance({ movement: direction, fire: keyboard.takeFire() })
+        const events = training.advance({ movement: direction, slot: keyboard.takeSkill() })
         events.forEach(impacts.show)
       })
       const { match, viewer } = training
@@ -110,7 +115,7 @@ export class ArenaView extends Scene {
       projectiles(duel.shots, viewer)
       impacts.update(viewer, elapsedMs)
       hints.showMovement(finished ? 0 : direction)
-      hints.showFire(keyboard.firing(), phase.kind === 'active', finished)
+      hints.showSkills(match, viewer, keyboard.firing, finished)
       panels.show(match, viewer)
     }
     const showArena = () => {

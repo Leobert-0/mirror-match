@@ -42,6 +42,8 @@ Give each screen a single obvious next action. Back returns to the prior menu wi
 
 Buttons provide keyboard focus, press feedback and a named unavailable state. Pressing a disabled tile never queues a launch or consumes a cooldown. A cooldown shows remaining time while positive, then clears only on authoritative readiness. Avoid a rounded zero that appears ready early. During countdown display phase lock instead of a fabricated cooldown.
 
+**Item 07 desktop trial.** Space and F match the two skill tiles. Show the name and Ready, positive tenths rounded up, Locked or Finished. Compact controls stack name and state and omit the glyph. Space and Enter retain native activation when a button has focus. Discard a click begun on a disabled tile and cancel held skill activation when changing seats or pausing.
+
 ## Empty, Loading and Error States
 
 | Situation | What the player sees | Action |

@@ -1,3 +1,4 @@
+import { skillState } from './abilities.ts'
 import type { Seat } from './arena.ts'
 import { advanceDuel, canFire, createDuel, type Actions, type DuelRules } from './duel.ts'
 import type { ShotEvent } from './projectiles.ts'
@@ -18,34 +19,36 @@ export function createMatch(rules: DuelRules, timing: Timing) {
     throw new RangeError('Match timing requires positive whole steps')
   }
   const duel = createDuel(rules)
-  let step = 0
+  let elapsedEnding = 0
   let phase: Phase = { kind: 'countdown' }
 
   function advance(actions: Actions): ShotEvent[] {
     if (phase.kind === 'results') return []
-    step++
     if (phase.kind === 'ending') {
-      if (step >= phase.result.step + endingSteps) phase = { kind: 'results', result: phase.result }
+      if (++elapsedEnding >= endingSteps) phase = { kind: 'results', result: phase.result }
       return []
     }
 
     // An edge captured during the final countdown interval is still locked.
     const events = advanceDuel(rules, duel, actions, 1 / stepsPerSec, phase.kind === 'active')
-    if (step === startStep) phase = { kind: 'active' }
+    if (duel.step === startStep) phase = { kind: 'active' }
     if (!canFire(duel)) {
       // Batch the entire exchange before deciding whether either seat survived.
       const winner = duel.hp.A > 0 ? 'A' : duel.hp.B > 0 ? 'B' : null
-      phase = { kind: 'ending', result: Object.freeze({ winner, step }) }
+      phase = { kind: 'ending', result: Object.freeze({ winner, step: duel.step }) }
     }
     return events
   }
 
   return {
     duel, advance,
-    get step() { return step },
+    skillState(seat: Seat, slot: number) {
+      return skillState(duel.readySteps[seat], slot, duel.step, phase.kind === 'active')
+    },
+    get step() { return duel.step + elapsedEnding },
     get phase(): Readonly<Phase> { return phase },
-    get countdown() { return Math.max(0, Math.ceil((startStep - step) / stepsPerSec)) },
-    get starting() { return phase.kind === 'active' && step < startStep + stepsPerSec },
+    get countdown() { return Math.max(0, Math.ceil((startStep - duel.step) / stepsPerSec)) },
+    get starting() { return phase.kind === 'active' && duel.step < startStep + stepsPerSec },
   }
 }
 

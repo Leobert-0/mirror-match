@@ -8,12 +8,12 @@ Update after each [build-plan item](build-plan.md). Keep evidence separate from 
 
 | Field | Status |
 |---|---|
-| Current phase | Phase 1 complete, all 6 browser prototype items verified. |
-| Last completed | 06 Repeatable browser duel, 2026-12-23 |
-| In progress | None. Stopped at the Phase 1 boundary. |
-| Next | Phase 2, item 07 Reusable heroes, abilities and cooldowns |
+| Current phase | Phase 2, improved combat systems. Item 07 verified. |
+| Last completed | 07 Reusable heroes, abilities and cooldowns, 2026-12-23 |
+| In progress | None. |
+| Next | Phase 2, item 08 AI decisions and blocker configuration |
 | Blocked | No current blocker. Combat tuning remains provisional. |
-| Target | One repeatable offline Player vs AI duel in a desktop browser |
+| Target | Improve the offline duel with reusable skills, better AI and readable combat feedback |
 | Evidence | [Tests and desktop browser checks](#device-qa-log). The initial workspace contained planning documents only, without Git metadata or a game build. |
 
 ## How to Update
@@ -49,7 +49,7 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 
 ### Phase 2 — Improved Combat Systems
 
-- [ ] 07 Reusable heroes, abilities and cooldowns
+- [x] 07 Reusable heroes, abilities and cooldowns
 - [ ] 08 AI decisions and blocker configuration
 - [ ] 09 Combat feedback and regression suite
 
@@ -89,7 +89,7 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 | Automatic sweep and moving blocker | 1 | Item 02 verified, interception checked in item 03. |
 | Projectile and results | 1 | Item 03 projectile and item 04 results verified for both seats. |
 | Simple rule-based opponent and match interface | 1 | Items 05–06 verified with Player vs AI, both outcomes, replay and desktop interruption recovery. |
-| Multiple abilities, cooldowns and expanded AI | 2 | Planned |
+| Multiple abilities, cooldowns and expanded AI | 2 | Item 07 verified with both kits and independent cooldowns. Dodge and blocker trials await item 08. |
 | Responsive controls and web deployment | 3 | Planned |
 | Authoritative Classic rooms | 4 | Planned |
 | Persistent heroes, profiles, inventory and loadouts | 5 | Planned |
@@ -108,6 +108,12 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 | Reference interpretation | Treat screenshot layout as visual guidance. No approved economy, brand, timer or slot count. | Preserve original content and open decisions | [Design](../design.md) |
 
 ## Decisions Made During Build
+
+### 2026-12-23 · Item 07 · provisional training kits
+
+- **Q07, Q09–10.** Keep instant, sweep-directed, blockable shots. Space fires Bolt for either hero. F fires a wider, slower Hammer for the knight or a narrower, faster Dart for the mage. Try separate cooldowns of 1, 3 and 2 seconds respectively. [Training definitions](../src/content/training.ts) keep these values provisional. No resource costs, ultimate, delayed release or stun mechanics.
+- **T15.** One fresh slot request per seat per step. The first eligible press wins. Readiness uses completed simulation steps. At step 360 a fresh Bolt request releases on 361. The next eligible press is at 480 for release on 481. The bot takes the first ready, aligned and uncovered skill in kit order. No new dodge policy.
+- **Desktop controls.** Show remaining time rounded up to tenths. Keep the key, name and state on narrow screens and omit the glyph. Reserve room for Space and wrap longer movement and seat labels. Clear a focused skill and any pointer activation on seat transfer or pause.
 
 ### 2026-12-23 · Item 06 · offline interruption trial
 
@@ -203,6 +209,20 @@ These are reversible trials. The Q entries below remain open for balance and pro
 | Q33 | Seat projection and coordinate units | Consistent motion and mirrored feedback | Try vertical reflection only and preserve screen x for both players | Trial 01 |
 
 ## Device QA Log
+
+### 2026-12-23 · Item 07 · local build based on 96b70ef
+
+Windows, Node 24.11.1 and npm 11.6.2. Baseline 41/41. Repeated the tests and build on `feat/07-hero-kits-and-cooldowns` after advancing to the item 06 merge `39e09a5` with identical source. Final `npm run typecheck`, `npm test` (47/47) and `npm run build` passed. Vite transformed 31 modules. Existing chunk warning remains (1,568.71 kB JS, 420.66 kB gzip). No lint script or dependency changes. See [reproduction](test-plan.md#reproducing-item-07) and [ability tests](../tests/abilities.test.ts).
+
+| Check | Observed result |
+|---|---|
+| Definitions, T05, T07–T08 | Reordered kit, altered damage, speed, radius, HP and spawn used the same rules. Rejected missing and duplicate skill IDs, invalid stats, map geometry, shot data and cooldowns. Both specials hit and were intercepted in separate fixtures. |
+| T06, T10–T15, T20 | Repeated and invalid slots spent nothing. The last unavailable step rejected the request and the next fresh one succeeded. AI fired each kit's secondary in full duels and respected the minimum separation between releases. Both seats won with the existing four Bolt presses. Idle losses occurred at step 2934 for A and 1990 for B. Frame schedules and reset tests passed. |
+| T15, T20–T21 in browser | External Playwright against production preview on port 4197, headless desktop Chromium 159 and Firefox 159 at 1280 × 720. Controlled frames, both seats, keys, clicks, Tab/Enter, 0.1s to Ready, pause, duplicate presses and three replays across four rounds per browser. Two victories and two defeats each. Firefox also checked reduced motion and grayscale. |
+| Input regression | In both browsers a mouse press begun while disabled could click after activation. Chromium also reproduced Space held on the focused Hammer tile firing Dart after V. After guarding pointer activation and clearing focus, both browsers discarded holds across unlock, cooldown and swaps and accepted fresh clicks. |
+| T16 desktop | Both browsers checked movement, resize and longer labels at 480 × 320, 640 × 360, 800 × 600, 854 × 480, 1280 × 720 and 1440 × 640. Initially Space clipped at 480. After wrapping and protecting key widths all controls fit. Minimum measured gap above controls exceeded 8.8 CSS px. |
+
+Desktop automation only. No physical mobile device or human balance study. Item 08 remains open.
 
 ### 2026-12-23 · Item 06 · local build based on a443390
 
