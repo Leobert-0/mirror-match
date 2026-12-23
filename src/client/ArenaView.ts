@@ -3,9 +3,8 @@ import riverUrl from '../assets/river.png'
 import heroesUrl from '../assets/heroes.png'
 import blockerUrl from '../assets/shield.svg?no-inline'
 import { trainingArena as arena, timing } from '../content/training.ts'
-import type { Seat } from '../core/arena.ts'
 import { launchPose } from '../core/duel.ts'
-import { createMatch, type Match } from '../core/match.ts'
+import { createTrainingMatch } from './training-match.ts'
 import { bindKeyboard } from '../input/keyboard.ts'
 import { KeyboardHints } from '../ui/KeyboardHints.ts'
 import { MatchPanels } from '../ui/MatchPanels.ts'
@@ -26,12 +25,12 @@ export class ArenaView extends Scene {
 
   create() {
     const loading = document.querySelector<HTMLElement>('#loading')!
-    let match: Match
+    let training: ReturnType<typeof createTrainingMatch>
     try {
       if (!['river', 'heroes', 'blocker'].every(key => this.textures.exists(key))) {
         throw new Error('Required arena texture failed to load')
       }
-      match = createMatch(arena, timing)
+      training = createTrainingMatch('A')
     } catch (error) {
       console.error('Arena initialization failed', error)
       loading.hidden = true
@@ -39,29 +38,27 @@ export class ArenaView extends Scene {
       return
     }
     let clock = createClock(timing.stepsPerSec, timing.maxStepsPerFrame)
-    let viewer: Seat = 'A'
     this.add.image(0, 0, 'river').setOrigin(0).setDisplaySize(arena.width, arena.height)
     const blocker = BlockerView(this, arena.blocker.radius)
     const heroes = { A: HeroView(this, 'A', arena.maxHp), B: HeroView(this, 'B', arena.maxHp) }
     const guide = AimGuide(this)
     const projectiles = ProjectileView(this, arena.height)
     const impacts = ImpactView(this, arena.width, arena.height)
-    const keyboard = bindKeyboard(swapSeat, () => match.phase.kind === 'active')
+    const keyboard = bindKeyboard(swapSeat, () => training.match.phase.kind === 'active')
     const hints = KeyboardHints(swapSeat, keyboard.requestFire)
     const panels = MatchPanels(replay)
 
     function replay() {
-      if (match.phase.kind !== 'results') return
+      if (training.match.phase.kind !== 'results') return
       keyboard.clear()
       impacts.clear()
-      match = createMatch(arena, timing)
+      training = createTrainingMatch(training.viewer)
       clock = createClock(timing.stepsPerSec, timing.maxStepsPerFrame)
     }
 
     function swapSeat() {
       keyboard.clear()
-      viewer = viewer === 'A' ? 'B' : 'A'
-      hints.showSeat(viewer)
+      hints.showSeat(training.swapSeat())
     }
 
     const resize = () => {
@@ -69,15 +66,16 @@ export class ArenaView extends Scene {
       panels.place(this.scale.displaySize.height)
     }
     resize()
-    hints.showSeat(viewer)
+    hints.showSeat(training.viewer)
     this.scale.on(Scale.Events.RESIZE, resize)
 
     const update = (_time: number, deltaMs: number) => {
       const direction = keyboard.direction()
       clock.advance(deltaMs, () => {
-        const events = match.advance({ [viewer]: { movement: direction, fire: keyboard.takeFire() } })
+        const events = training.advance({ movement: direction, fire: keyboard.takeFire() })
         events.forEach(impacts.show)
       })
+      const { match, viewer } = training
       const { duel, phase } = match
       const finished = phase.kind === 'ending' || phase.kind === 'results'
       const body = { x: duel.blocker.value, y: arena.blocker.y }

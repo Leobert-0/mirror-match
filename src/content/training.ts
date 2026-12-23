@@ -35,3 +35,6 @@ export const trainingArena = {
 export const timing = {
   stepsPerSec: 120, maxStepsPerFrame: 12, countdownSec: 3, endingSec: 0.6,
 } as const
+
+// Q14 trial. One observation every 22 steps, then four intervals at each end.
+export const opponent = { reactionSteps: 22, restSteps: 88, aimErrorUnits: 10 } as const

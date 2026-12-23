@@ -25,19 +25,19 @@ Search by responsibility before creating a component. Reuse an existing implemen
 
 ## Built Components
 
-The following versions cover the minimal Play screen and G-01 through G-03 for item 04. See the [device QA log](progress-tracker.md#device-qa-log), [match fixture](test-plan.md#reproducing-item-04) and [art record](../src/assets/README.md).
+The following versions cover the minimal Play screen and G-01 through G-03 for item 05. See the [device QA log](progress-tracker.md#device-qa-log), [AI fixture](test-plan.md#reproducing-item-05) and [art record](../src/assets/README.md).
 
 | Component and path | Inputs and output | Appearance and checks | Deferred variants |
 |---|---|---|---|
-| Play and loading · `index.html`, `src/main.ts`, `src/client/ArenaView.ts` | Play starts Phaser. Texture readiness gates countdown. | `#start` uses the river and knight, gold `.primary` action and visible keyboard focus. Checked `#loading`, missing shield and Retry. | Hero selection, room waiting |
-| ArenaView · `src/client/ArenaView.ts` | Training map, seat, clock, viewport and local actions. Schedules steps and resets on replay. | Fixed backdrop, centered fit, both endpoints, resize and repeated matches. | AI controller, alternate themes |
+| Play and loading · `index.html`, `src/main.ts`, `src/client/ArenaView.ts` | Play starts Player vs AI. Texture readiness gates countdown. | `#start` uses the river and knight, mode label, gold `.primary` action and visible keyboard focus. Checked `#loading`, missing shield and Retry. | Hero selection, room waiting |
+| ArenaView · `src/client/ArenaView.ts` | Training match, clock, viewport and local actions. Schedules steps and resets both controllers on replay. | Fixed backdrop, centered fit, both endpoints, resize, AI seat transfer and repeated matches. | Alternate themes |
 | Phase banner and results · `src/ui/MatchPanels.ts` | Phase, remaining count, sealed result and viewer. Emits replay. | Top-center `#phase`, `#result` with gold victory, coral defeat or white draw. Checked seat changes and Play Again. | Interruption, menu |
 | HeroView · `src/client/HeroView.ts` | Seat, projected body center and viewer. Displays knight or mage. | Distinct static silhouettes, contact shadow, local ring. Checked idle, horizontal travel, both limits and switch. | Animated poses, G-03 |
-| HeroStatus · `src/ui/HeroStatus.ts` | Position, local flag, HP and maximum HP. | Dark plate with upright identity, numeric HP and green fill. YOU below the ring clears the sweep. RIVAL stays above. Checked full, damaged, zero and edge clearance. | Later statuses |
+| HeroStatus · `src/ui/HeroStatus.ts` | Position, local flag, HP and maximum HP. | Dark plate with upright identity, numeric HP and green fill. YOU below the ring clears the sweep. AI stays above. Checked full, damaged, zero and edge clearance. | Later statuses |
 | AimGuide · `src/client/AimGuide.ts` | Local projected origin, unit direction and visibility. | Open cyan arrow with ink keyline and launch ring. Checked turns, resize, countdown, seat swap and hiding at zero HP. | Status effects |
 | BlockerView · `src/client/BlockerView.ts` | Projected center, configured radius and direction sign. | Round bronze shield with a short white wake on the trailing side. Both turns and seats checked. | Alternate themes |
 | ProjectileView · `src/client/ProjectileView.ts` | Live bolts and viewing seat. | Solid cyan outgoing or coral incoming point with ink outline. Checked mid-flight swap, retirement and reduced motion without tail. | Additional skills |
-| ImpactView · `src/client/ImpactView.ts` | Shot event, viewer and elapsed display time. | Coral cross and Hit, white spray and Blocked, no mark on miss. Static marks checked in grayscale. | Audio |
+| ImpactView · `src/client/ImpactView.ts` | Shot event, viewer and elapsed display time. | Coral cross and Hit, white spray and Blocked, no mark on miss. Incoming Hit text sits beside contact to clear the local sweep. Checked AI hit and shield interception. | Audio |
 | KeyboardHints · `src/ui/KeyboardHints.ts`, `index.html`, `src/ui/arena.css` | Intent, availability, bindings, display height and seat. Emits switch and fire requests and announces the controlled hero. | `#controls`, `.movement`, `.skill`, `#fire`, `kbd.pressed`, `#swap`, `#identity`. Checked Space, V, click, narrow strip and lock/bolt glyphs with Locked, Fire · Ready and Finished. | Touch, multiple skill tiles and cooldowns |
 
 ## Shared Style Foundation
