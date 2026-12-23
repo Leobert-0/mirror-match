@@ -81,26 +81,27 @@ test('T07: one hit, clamped HP, no repeated contact or release after lethal dama
     const duel = launch()
     duel.hp.B = hp
     const events = stepDuel(straight, duel, 'A', 0, 0.45, hp === 10 ? 1 : undefined)
-    deepEqual(events, [{ kind: 'hit', id: 1, owner: 'A', point: { x: 640, y: 229 } }])
+    deepEqual(events, [{ kind: 'hit', id: 1, owner: 'A', damage: Math.min(hp, bolt.damage), point: { x: 640, y: 229 } }])
     equal(duel.shots.length, 0)
     deepEqual(stepDuel(straight, duel, 'B', 0, 1, hp === 10 ? 0 : undefined), [])
     deepEqual(duel.hp, { A: 100, B: Math.max(0, hp - bolt.damage) })
   }
 })
 
-test('T07/T19: exit, range and lifetime retire quietly, exact last contact counts', () => {
+test('T07/T19: exit, range and lifetime report a single miss, exact last contact counts', () => {
   for (const patch of [{ range: 240.99 }, { lifetimeSec: 241 / 600 - 1e-6 }, { range: 241 }]) {
     const config = withBolt(patch)
     const duel = launch(config)
     const events = stepDuel(config, duel, 'A', 0, 1)
     const hit = patch.range === 241
-    equal(events.length, hit ? 1 : 0)
+    deepEqual(events.map(e => e.kind), [hit ? 'hit' : 'miss'])
+    deepEqual(stepDuel(config, duel, 'A', 0, dt), [])
     equal(duel.hp.B, hit ? 75 : 100)
     equal(duel.shots.length, 0)
   }
   const duel = createDuel(rules)
   stepDuel(rules, duel, 'B', 1, 1, 0)
-  deepEqual(stepDuel(rules, duel, 'A', 0, 0.6), [])
+  deepEqual(stepDuel(rules, duel, 'A', 0, 0.6).map(e => e.kind), ['miss'])
   equal(duel.shots.length, 0)
   equal(duel.hp.A, 100)
 })
@@ -122,7 +123,7 @@ test('T19: full crossing, tangent and narrow miss against a hero', () => {
     const duel = launch()
     duel.positions.B = { x: 640 + offset, y: 176 }
     const events = stepDuel(straight, duel, 'B', 0, 1)
-    equal(events.length, offset <= 53 ? 1 : 0)
+    deepEqual(events.map(e => e.kind), offset <= 53 ? ['hit'] : ['miss'])
   }
   const moving = launch()
   moving.positions.B = { x: 464, y: 176 }

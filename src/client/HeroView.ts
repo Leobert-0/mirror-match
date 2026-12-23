@@ -16,9 +16,9 @@ export function HeroView(scene: Scene, seat: Seat, hero: Hero) {
   const status = HeroStatus(scene, hero.maxHp)
   const group = scene.add.container(0, 0, [shadow, ring, actor])
 
-  return (position: Point, viewer: Seat, hp: number) => {
+  return (position: Point, viewer: Seat, hp: number, elapsedMs: number, reduced: boolean) => {
     group.setPosition(position.x, position.y)
     ring.setVisible(viewer === seat)
-    status(position, viewer === seat, hp)
+    status(position, viewer === seat, hp, elapsedMs, reduced)
   }
 }

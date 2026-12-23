@@ -1,5 +1,9 @@
 # Arena placeholder art
 
+## Item 09 · combat feedback
+
+Original inline speaker, waves and mute cross paths in `index.html`. The launch ring, impact marks and health effects use Phaser geometry. The short cues in `src/client/combat-audio.ts` use original pitch and timing presets with Web Audio sine and triangle oscillators. No external samples.
+
 ## Item 07 · skill controls
 
 The skill template in `index.html` reuses the original lock. `src/ui/SkillTile.ts` reuses the Bolt path and adds original Hammer and Dart SVG paths drawn for this prototype. The traveling projectiles reuse the existing Phaser geometry scaled to their configured radii.

@@ -14,6 +14,7 @@ export function SkillTile(parent: HTMLElement, key: string, request: () => void)
   const glyph = button.querySelector('.glyph')!
   const name = button.querySelector('.name')!
   const state = button.querySelector('.state')!
+  let cooldownSteps = 0
   const shortcut = key === ' ' ? 'Space' : key.toUpperCase()
   binding.textContent = shortcut
   button.setAttribute('aria-keyshortcuts', shortcut)
@@ -42,12 +43,16 @@ export function SkillTile(parent: HTMLElement, key: string, request: () => void)
       cancelPress()
       button.hidden = !ability
       if (!id || !ability) return
+      cooldownSteps = ability.cooldownSteps
       name.textContent = ability.name
       glyph.setAttribute('d', glyphs[id] ?? glyphs.bolt!)
       button.title = `${ability.name} · ${ability.projectile.damage} damage · ${ability.projectile.speedUnitsPerSec} units/s`
     },
     show(status: ReturnType<Match['skillState']>, stepsPerSec: number, finished: boolean, pressed: boolean) {
       const ready = status.kind === 'ready'
+      if (status.kind === 'cooldown') {
+        button.style.setProperty('--recovery', String(1 - status.remainingSteps / cooldownSteps))
+      }
       const label = status.kind === 'cooldown'
         ? `${(Math.ceil(status.remainingSteps * 10 / stepsPerSec) / 10).toFixed(1)}s`
         : ready ? 'Ready' : finished ? 'Finished' : 'Locked'

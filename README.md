@@ -4,7 +4,7 @@ Two heroes face each other across a river. In this desktop browser prototype, yo
 
 ![A cyan aim arrow sweeps above a knight on the lower bank. A floating shield crosses the river between the knight and the rival mage.](docs/river-arena.png)
 
-**Phase 2 · Item 08** — Pick a shield route and choose **Play** to duel a local AI opponent. **Full river** covers nearly the entire channel. **Fast center** moves faster and leaves wider openings at the edges.
+**Phase 2 · Item 09** — Pick a shield route and choose **Play** to duel a local AI opponent. **Full river** covers nearly the entire channel. **Fast center** moves faster and leaves wider openings at the edges.
 
 Move during the three-second countdown. Once **FIGHT!** appears, tap **Space** or **F** as the cyan arrow lines up. Aim ahead of the moving rival or catch it during a pause at either end. Dodge the incoming coral bolts. Each hero starts with 100 HP. The shield can stop every skill. Choose **Play Again** to retry with the same route. Reload to change routes.
 
@@ -31,9 +31,14 @@ Open the local URL printed by Vite in a desktop browser. No account, game server
 | Tap **F** as the knight | Hammer is slower and wider. It deals 40 damage and recovers in 3 seconds. |
 | Tap **F** as the mage | Dart is faster and narrower. It deals 20 damage and recovers in 2 seconds. |
 | Press **V** or click **Switch seat** | Change which hero you control |
+| Click the speaker or Tab to it and press Enter | Toggle sound effects before Play or during the match |
 | Click **Resume** or Tab to it and press Enter | Continue after switching tabs or losing window focus |
 
 You can also click a ready skill. Each skill recovers independently, so you can fire the other one while waiting. Press again after **Ready** appears. Holding a key never repeats a shot. These numbers are provisional.
+
+A cross and **Hit −25** show where a shot landed and how much HP it took. **Blocked** appears above the shield. **Miss** appears beside the shooter. An **!** warns when a hero has 25% HP or less. The gold strip under a recovering skill fills until **Ready**.
+
+Sound starts enabled and your choice lasts through replays. Your system’s reduced motion setting removes the launch pulse, moving recovery strip and lingering HP loss while keeping damage numbers, skill timers and contact marks visible.
 
 Leaving the game during countdown or combat pauses both heroes, the shield and any shots in flight. On return, choose **Resume** and press your controls again. Reloading the page starts over.
 
@@ -54,14 +59,14 @@ Switching seats transfers the AI to the other hero. Both heroes keep their world
 | Command | Purpose |
 | --- | --- |
 | `npm run typecheck` | Check the game and tests with strict TypeScript |
-| `npm test` | Run movement, sweep, blocker, projectile, timing and perspective tests with Node.js |
+| `npm test` | Run movement, sweep, blocker, projectile, timing, AI, skill, perspective and feedback tests with Node.js |
 | `npm run build` | Type-check and create a production build in `dist/` |
 | `npm run preview` | Serve the production build locally after building |
 
-The [test plan](context/test-plan.md#reproducing-item-08) includes a hands-on check for both seats and tab recovery. The [QA log](context/progress-tracker.md#device-qa-log) records the tested desktop browsers, viewport sizes and limitations.
+The [test plan](context/test-plan.md#reproducing-item-09) includes a hands-on check for combat cues, muted play and reduced motion. The [QA log](context/progress-tracker.md#device-qa-log) records the tested desktop browsers, viewport sizes and limitations.
 
 ## Roadmap
 
-Item 09 focuses on combat feedback and regression coverage. Mobile controls and online matches come in later phases.
+Item 10 starts Phase 3 with controls, settings and responsive layout, including multitouch.
 
 [Build plan](context/build-plan.md) · [Progress tracker](context/progress-tracker.md) · [Combat rules](context/combat-systems.md) · [Architecture](context/architecture.md) · [Artwork and provenance](src/assets/README.md)

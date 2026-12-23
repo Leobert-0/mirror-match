@@ -93,6 +93,14 @@ Use constructed fixture values independent of release balance. A strictly center
 4. On Full river stay centered and tap Space at about 6.57 s from countdown start (release step 789). The bot should turn left briefly around 7.15 s, avoid the shot, then resume moving right. Exact inputs are sensitive to a few steps. Compare with the deterministic fixture in the tactics tests.
 5. For reproducible centered victories, use fresh Bolt presses to release on steps 449, 1061, 1753 and 1885 for Full river, or 449, 1057, 1421 and 1753 for Fast center. Repeat for each local seat. Also try standing still without firing and check the AI can win.
 
+### Reproducing item 09
+
+1. Run `npm test`. [Projectile checks](../tests/projectiles.test.ts) exercise retirement and damage. [Feedback checks](../tests/feedback.test.ts) compare duplicate event delivery, replay, both seats and the same match with feedback muted or omitted. [Ability checks](../tests/abilities.test.ts) cover the Phase 2 checkpoint.
+2. On Full river, stay centered as the knight. Tap Space to release on steps 449, 577 and 789 (about 3.74, 4.81 and 6.57 s from countdown start at 120 steps/s). Use controlled frames for exact timing. Check Bolt counts down independently of Hammer and requires a fresh press at Ready.
+3. Expect a hit on the rival at step 501, a block at 635 and a miss at 920. Check a cross and Hit −25 by the target, Blocked above the shield, and Miss by the shooter without an impact. Pause during a hit. The first resumed frame should still show the same marks.
+4. Wait for two hits on the knight at steps 1412 and 1417. Check separate labels and 30 HP. At 5 HP check the ! warning. The final hit should show only 5 HP lost. Check DEFEAT, switch seats for VICTORY and replay with fresh HP and no stale labels. Click Play Again and check the first Space reaches Bolt. Repeat the item 08 victory timings on both routes.
+5. Repeat with sound muted before Play, grayscale and reduced motion. Compare HP, skill labels and result. Expect static marks, no launch pulse or moving recovery strip and no sound. Toggle sound by keyboard and mouse. Check that audio start failure still allows play.
+
 ## Core Acceptance Matrix
 
 | ID | Exercise | Expected evidence |

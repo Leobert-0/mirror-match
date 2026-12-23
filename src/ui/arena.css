@@ -104,6 +104,24 @@ button:disabled { color: var(--muted); cursor: default; background: transparent;
 .skill .state { min-width: 4.3em; font-variant-numeric: tabular-nums; color: var(--local); }
 .skill:disabled .state { color: var(--muted); }
 .skill[data-state="cooldown"] .state { color: var(--primary); }
+.skill[data-state="cooldown"] {
+  position: relative;
+  background: var(--panel);
+  box-shadow: inset 0 -3px var(--track);
+  overflow: hidden;
+}
+.skill[data-state="cooldown"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--primary);
+  transform-origin: left;
+  transform: scaleX(var(--recovery));
+}
+@media (prefers-reduced-motion: reduce) {
+  .skill[data-state="cooldown"]::after { display: none; }
+}
 .skill svg { width: 1.18em; height: 1.18em; fill: var(--local); }
 .skill:disabled svg { fill: currentColor; }
 .skill[data-state="locked"] .glyph, .skill:not([data-state="locked"]) .lock { display: none; }
@@ -114,6 +132,19 @@ button:enabled:active kbd, kbd.pressed {
   background: var(--primary);
   box-shadow: none;
 }
+
+#sound {
+  padding: .38em;
+  color: var(--local);
+  background: var(--panel);
+  flex-shrink: 0;
+}
+#sound svg { width: 1.35em; height: 1.35em; }
+#sound:hover:enabled { background: var(--track); }
+#sound[aria-pressed="false"] { color: var(--muted); }
+#sound[aria-pressed="true"] .mute, #sound[aria-pressed="false"] .waves { display: none; }
+#start #sound { position: absolute; top: 4vh; right: 3vw; }
+#controls #sound { margin-inline: .25em; }
 
 #identity {
   position: absolute;
@@ -311,6 +342,7 @@ h1 span { color: var(--primary); }
     line-height: 1.1;
     padding-block: .12em;
   }
+  #controls .skill[data-state="cooldown"] { padding-block: 0 .24em; }
   .skill kbd { grid-row: 1 / 3; }
   .skill svg { display: none; }
   .movement::after { display: none; }

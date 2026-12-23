@@ -72,8 +72,8 @@ The sweep rate describes rotation. Projectile speed describes distance traveled 
 | Travel | Advance by simulated time. Watch the segment actually crossed, including motion of possible targets. |
 | Find contact | Consider only eligible targets within remaining lifetime, range and playable bounds. Resolve the earliest contact along the valid path. |
 | Block | Consume an eligible shot at the moving blocker. Emit distinct feedback. A hero behind it takes no damage from it. |
-| Hit | Apply the configured effect to the opponent once. Clamp health at zero, emit one hit and consume the ordinary shot. |
-| Miss | Retire cleanly at expiry, range or exit. No damage or false impact cue. |
+| Hit | Apply the configured effect to the opponent once. Clamp health at zero, report the HP actually lost in one hit event and consume the ordinary shot. |
+| Miss | Report one miss on expiry, range limit or exit without contact. Deal no damage and play no impact cue. Discard shots cleared at match end silently. |
 
 **Proposed tie handling.** If the same projectile reaches a blocker and a hero at precisely the same time, favor the blocker. Use stable target IDs for remaining equal-time ties. Keep this separate from two different shots eliminating both heroes. See Q15 and Q16.
 

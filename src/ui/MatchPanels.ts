@@ -15,6 +15,7 @@ export function MatchPanels(replay: () => void, resume: () => void) {
   return {
     setPaused(value: boolean) {
       banner.hidden = value
+      if (!value) resumeButton.blur()
       pause.hidden = !value
       if (value) paused.focus({ preventScroll: true })
     },
@@ -36,6 +37,8 @@ export function MatchPanels(replay: () => void, resume: () => void) {
           heading.focus({ preventScroll: true })
         }
       } else if (!result.hidden) {
+        // Release focus before hiding so the next Space reaches the arena.
+        again.blur()
         result.hidden = true
         heading.textContent = ''
       }

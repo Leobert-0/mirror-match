@@ -24,8 +24,10 @@ export type ShotEvent = Readonly<{
   id: number
   owner: Seat
   point: Point
-  kind: 'launch' | 'hit' | 'block'
-}>
+} & (
+  | { kind: 'launch' | 'block' | 'miss' }
+  | { kind: 'hit'; damage: number }
+)>
 
 // Read-only inputs shared by the collision step and short AI forecasts.
 type Flight = Readonly<Pick<Shot, 'origin' | 'direction' | 'speedUnitsPerSec' | 'radius' | 'ageSec'>>
@@ -117,13 +119,20 @@ export function advanceShots(
     const hit = heroContact(shot, rules.heroes[target], previous.positions[target], duel.positions[target], end)
     const first = Math.min(block, hit)
     if (first !== Infinity) {
-      const kind = block <= hit ? 'block' : 'hit'
-      events.push({ kind, id, owner, point: positionAt(shot, first) })
-      if (kind === 'hit') duel.hp[target] = Math.max(0, duel.hp[target] - shot.damage)
+      const point = positionAt(shot, first)
+      if (block <= hit) {
+        events.push({ kind: 'block', id, owner, point })
+      } else {
+        const damage = Math.min(duel.hp[target], shot.damage)
+        duel.hp[target] -= damage
+        events.push({ kind: 'hit', id, owner, point, damage })
+      }
     } else if (left > stepSec) {
       shot.position = positionAt(shot, stepSec)
       shot.ageSec += stepSec
       remaining.push(shot)
+    } else {
+      events.push({ kind: 'miss', id, owner, point: positionAt(shot, end) })
     }
   }
   duel.shots = remaining
