@@ -83,6 +83,8 @@ The sweep rate describes rotation. Projectile speed describes distance traveled 
 
 Use a single visible body traveling automatically at a constant default speed along a predefined horizontal path. Reverse predictably at its ends for Phase 1, preserving overrun distance. Keep its path, speed, starting position, direction, collision dimensions and artwork configurable. It moves during countdown and combat independent of input, frame rate and camera.
 
+**Item 08 trial.** Choose one of two routes before Play. Full river starts at x 360 heading right at 210 units/s between 80 and 1200. Fast center starts at x 880 heading left at 300 units/s between 280 and 1000. Both use the same radius 36 shield at y 360 and reflect at constant speed. A replay starts the chosen route from its initial pose.
+
 One optional visual concept is a small ferry carrying a bright sail. A floating rock, an ice formation or a drone can serve other themes. Its collision silhouette must remain legible. Destruction, health, rewards, variable paths, looping and additional hazards need separate decisions. Never infer obstacle health from a reference label.
 
 ### Future exceptions
@@ -121,11 +123,15 @@ For Ranked, compare normalized stats, a restricted set of equivalent options and
 
 **Item 05 trial.** Strafe right from spawn, rest at the track boundary, reverse and repeat. Sample the previous completed state at fixed decision intervals and hold movement between them. The AI moves throughout countdown under the same movement rules as the player, including its planned pauses. It requests attacks only during active play.
 
-Estimate alignment from the perpendicular distance between the rival center and the current aim line. Allow the combined hero and bolt radii plus a configurable error margin. Withhold fire when the same line passes within the combined shield and bolt radii of the current shield center. Fire once per alignment, then wait for the aim to leave that window before trying again. The bot predicts neither movement nor the shield's arrival. A legal release can miss or be intercepted. See [Q14 trial settings](progress-tracker.md#decisions-made-during-build).
+Estimate alignment from the perpendicular distance between the rival center and the current aim line. Allow the combined hero and bolt radii plus a configurable error margin. Withhold fire when the same line passes within the combined shield and bolt radii of the current shield center. Fire once per alignment, then wait for the aim to leave that window before trying again. In item 05 the bot predicted neither movement nor the shield's arrival. A legal release can miss or be intercepted. See [Q14 trial settings](progress-tracker.md#decisions-made-during-build).
 
 **Item 07.** At a decision, check the kit in slot order. Choose the first ready skill whose radius allows alignment and clears the current shield. Fire once until the aim leaves all skill windows. The same slot check runs again in the simulation.
 
-**Item 08 proposal.** Use projected arrival time to consider dodges and blocking. Tune reaction delay, prediction error, aggressiveness, movement and decision frequency. Keep human and AI rules identical. Never grant the bot hidden input, unrestricted rotation, free cooldown resets or direct damage. Record a seed for repeatable scenarios if randomness is introduced.
+**Item 08 trial.** Every 22 steps the bot estimates how long each ready projectile would take to reach the closest point on its current aim line to the rival. Skip shots beyond range or lifetime and check the moving shield over that time, including turns. The first aligned, clear skill can fire once per pass. Walking and sweep movement before release can still change the outcome.
+
+During active play, check already launched enemy shots for contact within 125 ms. Compare continuing patrol with moving left, moving right or stopping. Include track limits, shield interception, world exit and shot expiry. Prefer the path that avoids or most delays the first hit. Keep patrol on ties. A dodge may interrupt an endpoint rest. Reconsider at the next observation. The bot can miss the window entirely between decisions.
+
+**Fairness.** Keep human and AI rules identical. Never grant the bot hidden input, unrestricted rotation, free cooldown resets or direct damage. Record a seed for repeatable scenarios if randomness is introduced.
 
 ## Outcomes and Interruptions
 

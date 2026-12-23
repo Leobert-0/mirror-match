@@ -16,7 +16,7 @@ Use this alongside the [build plan](build-plan.md). All entries are planned acce
 
 From item 04 onward, choose Play before the earlier browser checks. Movement starts during countdown. Wait for a skill to become ready before shooting. Item 07 replaces Fire with Bolt and a second skill. The countdown is part of elapsed game time.
 
-Item 05 replaces the stationary rival in the browser. Use the earlier revisions for manual instructions that require an unmoving target. The isolated rule tests still use controlled seats.
+Item 05 replaces the stationary rival in the browser. Use the earlier revisions for manual instructions that require an unmoving target. The isolated rule tests still use controlled seats. Item 08 changes the AI patrol during incoming fire. Use the [item 08 timings](#reproducing-item-08) for the current opponent and earlier revisions for the old win and block sequences.
 
 | Fixture | Setup | Isolates |
 |---|---|---|
@@ -84,6 +84,14 @@ Use constructed fixture values independent of release balance. A strictly center
 3. Press V during recovery. Check the mage has Bolt and Dart. Click Dart and check its 2.0s recovery. Switch back and confirm the knight retained the earlier cooldown. Interrupt while cooling down, resume and check for a frozen timer and no queued attack.
 4. Hold the mouse down on a disabled skill during countdown or cooldown. Release over it after Ready. Expect no cast until a fresh click. Tab to the ready second skill, hold Space, press V and release Space. No cast should transfer. Repeat with the mouse held during the swap. Tab and Enter on a ready skill should cast once.
 5. Check both endpoints, keyboard focus and the longer labels from item 06 at 480 × 320 through 1280 × 720. Repeat in grayscale and reduced motion. At results both buttons show Finished. Play Again restores Locked, then Ready for both slots. Repeat the four-round sequence from item 06.
+
+### Reproducing item 08
+
+1. Run `npm test`. [Tactics tests](../tests/tactics.test.ts) cover dodging, the same shot against continued patrol, two threats, both limits, expiry and the shield's position at crossing. [Opponent tests](../tests/opponent.test.ts) check both kits on both routes, including a shot that still gets blocked after a clear forecast.
+2. Open the start screen. Check Full river is selected. Use Tab and the arrow keys to change routes, then Tab to Play and press Enter. Repeat with mouse selection. Check focus and fit from 480 × 320 to 1280 × 720.
+3. Select Fast center. The shield should begin on the right moving left, turn at 2 s and turn again at 4.4 s. No restart at activation. Full river should begin on the left moving right and turn at 4 s. Pause and resume during flight. Check that Play Again retains the chosen route and resets its position.
+4. On Full river stay centered and tap Space at about 6.57 s from countdown start (release step 789). The bot should turn left briefly around 7.15 s, avoid the shot, then resume moving right. Exact inputs are sensitive to a few steps. Compare with the deterministic fixture in the tactics tests.
+5. For reproducible centered victories, use fresh Bolt presses to release on steps 449, 1061, 1753 and 1885 for Full river, or 449, 1057, 1421 and 1753 for Fast center. Repeat for each local seat. Also try standing still without firing and check the AI can win.
 
 ## Core Acceptance Matrix
 

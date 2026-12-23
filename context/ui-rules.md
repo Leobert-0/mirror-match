@@ -59,7 +59,7 @@ Buttons provide keyboard focus, press feedback and a named unavailable state. Pr
 
 | ID | Composition and behavior |
 |---|---|
-| M-01 | Play, current hero and available navigation. Keep room to see the arena backdrop. |
+| M-01 | Play, current hero and a Shield route radio group. Default to Full river. Allow mouse and arrow-key selection of Fast center before Play. Keep the route across replay. Keep room to see the arena backdrop. |
 | M-02 | Player vs AI first. Classic PvP and Ranked PvP stay unavailable until verified. A combined start screen is adequate for Phase 1. |
 | M-03 | Master, effects and music volumes, graphics quality, bindings, motion and readability preferences. Add language only with localization. Store valid preferences locally where practical. |
 | M-04 | Browse available and locked heroes, review attributes and skill descriptions, then select and confirm. |

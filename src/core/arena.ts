@@ -50,6 +50,15 @@ export function createPositions(arena: Arena): Positions {
   return { A: { ...spawn.A }, B: { ...spawn.B } }
 }
 
+export function projectHeroX(
+  arena: Arena, seat: Seat, x: number, direction: Movement, seconds: number,
+) {
+  const { radius, speedUnitsPerSec } = arena.heroes[seat]
+  const limit = arena.trackInset + radius
+  const next = x + direction * speedUnitsPerSec * seconds
+  return Math.max(limit, Math.min(next, arena.width - limit))
+}
+
 // Each hero stays on its spawn line.
 export function moveHero(
   arena: Arena, positions: Positions, seat: Seat, direction: Movement, stepSec: number,
@@ -59,8 +68,5 @@ export function moveHero(
     throw new RangeError('Invalid movement step')
   }
   const { x, y } = positions[seat]
-  const { radius, speedUnitsPerSec } = arena.heroes[seat]
-  const limit = arena.trackInset + radius
-  const next = x + direction * speedUnitsPerSec * stepSec
-  positions[seat] = { x: Math.max(limit, Math.min(next, arena.width - limit)), y }
+  positions[seat] = { x: projectHeroX(arena, seat, x, direction, stepSec), y }
 }

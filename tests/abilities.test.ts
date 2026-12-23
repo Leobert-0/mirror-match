@@ -51,7 +51,7 @@ test('T15: AI uses a ready fallback once and waits through the last unavailable 
   const match = active()
   const decide = createOpponent(trainingArena, { ...opponent, reactionSteps: 1 }, 'B')
   const aim = {
-    active: true, origin: { x: 640, y: 250 }, rival: trainingArena.spawn.A, blockerX: 200,
+    active: true, origin: { x: 640, y: 250 }, rival: trainingArena.spawn.A, blocker: { value: 200, direction: 1 as const }, shots: [],
     ready: (slot: number) => match.skillState('B', slot).kind === 'ready',
   }
   function observe(aligned: boolean) {

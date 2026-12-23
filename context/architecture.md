@@ -130,6 +130,8 @@ Resume clears input again and discards the first frame delta, which may include 
 
 An action carries movement and optionally one zero-based slot. The keyboard, tiles and AI consult `match.skillState`. The simulation rechecks the slot against the same completed step before accepting the cast. For a press at step N and cooldown C, release occurs on step N + 1. The next eligible press is at N + C, so releases are at least C steps apart. Check both heroes survived before writing the ready step or emitting a launch. The duel step stops on elimination. Only the ending interval advances afterward.
 
+**Item 08.** Play selects one of the training arena definitions. `ArenaView` uses that definition for presentation, match creation and replay. The training controller supplies the same rules to each replacement AI after a seat swap. Its read-only observation now includes the shield pose and live shots from the previous completed step. The AI estimates candidate paths using the same pure horizontal projection, remaining flight and swept contact functions as the duel. Only the match consumes shots or writes damage. The AI still returns a horizontal intent and optional skill slot.
+
 ### Order within a step
 
 1. If terminal, refuse further combat writes. Resolve readiness and the countdown boundary from the authoritative clock. Discard cast edges captured while disabled.

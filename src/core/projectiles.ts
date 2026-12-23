@@ -27,7 +27,10 @@ export type ShotEvent = Readonly<{
   kind: 'launch' | 'hit' | 'block'
 }>
 
-function positionAt(shot: Shot, elapsed: number): Point {
+// Read-only inputs shared by the collision step and short AI forecasts.
+type Flight = Readonly<Pick<Shot, 'origin' | 'direction' | 'speedUnitsPerSec' | 'radius' | 'ageSec'>>
+
+function positionAt(shot: Flight, elapsed: number): Point {
   const distance = (shot.ageSec + elapsed) * shot.speedUnitsPerSec
   return {
     x: shot.origin.x + shot.direction.x * distance,
@@ -38,7 +41,7 @@ function positionAt(shot: Shot, elapsed: number): Point {
 // Solve |offset + relativeVelocity * t|² = radius² on one constant-speed leg.
 // Times are seconds relative to the start of this step. Infinity means no contact.
 function contact(
-  shot: Shot, start: number, end: number, x: number, y: number, speedX: number, radius: number,
+  shot: Flight, start: number, end: number, x: number, y: number, speedX: number, radius: number,
 ): number {
   const p = positionAt(shot, start)
   const dx = p.x - x
@@ -61,7 +64,7 @@ function contact(
   return time <= end + tolerance ? Math.min(time, end) : Infinity
 }
 
-function blockerContact(shot: Shot, body: DuelRules['blocker'], before: Duel['blocker'], end: number) {
+export function blockerContact(shot: Flight, body: DuelRules['blocker'], before: Duel['blocker'], end: number) {
   let { value: x, direction } = before
   let start = 0
   while (start <= end) {
@@ -77,7 +80,7 @@ function blockerContact(shot: Shot, body: DuelRules['blocker'], before: Duel['bl
   return Infinity
 }
 
-function heroContact(shot: Shot, hero: Hero, from: Point, to: Point, end: number) {
+export function heroContact(shot: Flight, hero: Hero, from: Point, to: Point, end: number) {
   const velocity = Math.sign(to.x - from.x) * hero.speedUnitsPerSec
   if (!velocity) return contact(shot, 0, end, from.x, from.y, 0, hero.radius)
   const stop = (to.x - from.x) / velocity
@@ -91,6 +94,14 @@ function exitDistance(start: number, direction: number, size: number) {
   return ((direction > 0 ? size : 0) - start) / direction
 }
 
+export function remainingFlight(rules: DuelRules, shot: Readonly<Shot>) {
+  const { origin, direction } = shot
+  const distance = Math.min(shot.range,
+    exitDistance(origin.x, direction.x, rules.width),
+    exitDistance(origin.y, direction.y, rules.height))
+  return Math.min(shot.lifetimeSec, distance / shot.speedUnitsPerSec) - shot.ageSec
+}
+
 export function advanceShots(
   rules: DuelRules, duel: Duel, previous: Pick<Duel, 'positions' | 'blocker'>, stepSec: number,
 ): ShotEvent[] {
@@ -98,12 +109,9 @@ export function advanceShots(
   if (!duel.shots.length) return events
   const remaining: Shot[] = []
   for (const shot of duel.shots) {
-    const { origin, direction, owner, id } = shot
+    const { owner, id } = shot
     const target = owner === 'A' ? 'B' : 'A'
-    const distance = Math.min(shot.range,
-      exitDistance(origin.x, direction.x, rules.width),
-      exitDistance(origin.y, direction.y, rules.height))
-    const left = Math.min(shot.lifetimeSec, distance / shot.speedUnitsPerSec) - shot.ageSec
+    const left = remainingFlight(rules, shot)
     const end = Math.min(stepSec, left)
     const block = blockerContact(shot, rules.blocker, previous.blocker, end)
     const hit = heroContact(shot, rules.heroes[target], previous.positions[target], duel.positions[target], end)

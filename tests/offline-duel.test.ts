@@ -69,7 +69,7 @@ test('T06/T20: both terminal outcomes and event order survive frame changes and 
     equal(match.phase.result.winner, presses.length ? 'A' : 'B')
     return { log, step: match.step, duel: match.duel, result: match.phase.result }
   }
-  for (const presses of [[], [449, 789, 1059, 1751]]) {
+  for (const presses of [[], [449, 1061, 1753, 1885]]) {
     const reference = run([1000 / 60], presses, false)
     for (const frames of [[1000 / 15], [1000 / 30], [1000 / 144], [7, 42, 16, 35]]) {
       deepEqual(run(frames, presses, true), reference)

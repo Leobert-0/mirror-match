@@ -60,5 +60,18 @@ export const trainingArena = {
   },
 } as const satisfies DuelRules
 
-// Q14 trial. One observation every 22 steps, then four intervals at each end.
-export const opponent = { reactionSteps: 22, restSteps: 88, aimErrorUnits: 10 } as const
+// Q03 trial. Keep the same visible body and collision rules on both routes.
+export const trainingArenas = {
+  full: trainingArena,
+  fast: {
+    ...trainingArena,
+    blocker: {
+      ...river.blocker, minX: 280, maxX: 1000, startX: 880, direction: -1, speedUnitsPerSec: 300,
+    },
+  },
+} as const satisfies Record<string, DuelRules>
+
+// Q14 trial. Observe every 22 steps and react only to imminent contact.
+export const opponent = {
+  reactionSteps: 22, restSteps: 88, aimErrorUnits: 10, dodgeHorizonSec: 0.125,
+} as const

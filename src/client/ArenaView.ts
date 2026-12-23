@@ -2,8 +2,8 @@ import { Scale, Scene, Scenes } from 'phaser'
 import riverUrl from '../assets/river.png'
 import heroesUrl from '../assets/heroes.png'
 import blockerUrl from '../assets/shield.svg?no-inline'
-import { trainingArena as arena, timing } from '../content/training.ts'
-import { launchPose } from '../core/duel.ts'
+import { timing } from '../content/training.ts'
+import { launchPose, type DuelRules } from '../core/duel.ts'
 import { createTrainingMatch } from './training-match.ts'
 import { bindKeyboard } from '../input/keyboard.ts'
 import { KeyboardHints } from '../ui/KeyboardHints.ts'
@@ -17,6 +17,13 @@ import { ImpactView } from './ImpactView.ts'
 import { project, projectDirection } from './projection.ts'
 
 export class ArenaView extends Scene {
+  private readonly arena: DuelRules
+
+  constructor(arena: DuelRules) {
+    super('arena')
+    this.arena = arena
+  }
+
   preload() {
     this.load.image('river', riverUrl)
     this.load.svg('blocker', blockerUrl)
@@ -24,13 +31,14 @@ export class ArenaView extends Scene {
   }
 
   create() {
+    const arena = this.arena
     const loading = document.querySelector<HTMLElement>('#loading')!
     let training: ReturnType<typeof createTrainingMatch>
     try {
       if (!['river', 'heroes', 'blocker'].every(key => this.textures.exists(key))) {
         throw new Error('Required arena texture failed to load')
       }
-      training = createTrainingMatch('A')
+      training = createTrainingMatch('A', arena)
     } catch (error) {
       console.error('Arena initialization failed', error)
       loading.hidden = true
@@ -76,7 +84,7 @@ export class ArenaView extends Scene {
       if (training.match.phase.kind !== 'results') return
       keyboard.clear()
       impacts.clear()
-      training = createTrainingMatch(training.viewer)
+      training = createTrainingMatch(training.viewer, arena)
       clock = createClock(timing.stepsPerSec, timing.maxStepsPerFrame)
     }
 
