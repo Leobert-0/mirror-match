@@ -58,6 +58,7 @@ Use a [strict TypeScript configuration](https://www.typescriptlang.org/tsconfig/
 | `npm test` | Run deterministic TypeScript rule tests using Node 24 |
 | `npm run build` | Type-check and build `dist/` with relative asset URLs |
 | `npm run preview` | Inspect the local production build |
+| `npm run server` | Start the local Classic server in Node 24 |
 
 Inspect actual scripts before running or documenting them as available. Reproduce installation from the manifest and committed npm lockfile. Commit the lockfile and exclude generated build output from version control.
 
@@ -74,6 +75,10 @@ Use the [static deployment guide](https://vite.dev/guide/static-deploy.html) to 
 Keep HTML controls and canvas input from consuming the same press twice. Test focus changes and the actual displayed canvas bounds.
 
 ## Colyseus, Phase 4
+
+**Item 13.** Use the [WebSocket transport](https://docs.colyseus.io/server/transport/ws) and [room lifecycle](https://docs.colyseus.io/room) from Colyseus 0.18. The Node entry point binds only to IPv4 loopback. The browser loads the SDK on demand for Classic. Use `create` and `joinById` with a private room, `setFixedTimestep` in Hz and explicit frame messages. Disable SDK reconnection until item 15. [Integration checks](../tests/classic.test.ts) start an isolated server on an ephemeral port.
+
+The SDK 0.18.10 declarations for `HTTP.del` at lines 93–94 fail TS 7.1.2 with TS2344. Use `skipLibCheck` provisionally to skip declaration-file internals. Keep strict checking of project source, server, tests and calls to SDK APIs. Recheck after SDK upgrades.
 
 Use [state synchronization](https://docs.colyseus.io/state) as a starting point. A proposed server adapter accepts actions, runs the existing simulation and publishes the room's official state. Keep transport schemas at the boundary. Distinguish durable state such as HP from transient presentation such as a splash.
 

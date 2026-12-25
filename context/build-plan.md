@@ -96,6 +96,8 @@ Make one part of the duel playable or observable at a time. Use simple original 
 
 ## Phase 3 — Cross-Platform Improvements
 
+**Order change, 2026-12-25.** Defer remaining items 10–12 and the physical phone checkpoint at the project owner's request. Phase 4 starts from the desktop duel and the existing controls. Private rooms can run locally before deployment. Resume the deferred checks before claiming mobile or hosted support.
+
 | Item | Scope and dependency | Done when |
 |---|---|---|
 | 10 | Refine bindings, settings, pointer ownership, responsive layout and multitouch. | T16 and T23 pass on desktop and physical mobile browsers. |

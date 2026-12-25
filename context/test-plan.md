@@ -115,6 +115,14 @@ Use constructed fixture values independent of release balance. A strictly center
 
 Record T16 and T23 separately for each seat with the browser bars visible and collapsed where possible. Include thumb reach, cutout clearance, app switching during a two-finger hold, rotation and replay. Use actual touches on the device.
 
+### Reproducing item 13
+
+1. Run `npm test`. [Classic room tests](../tests/classic.test.ts) exercise real WebSocket clients on loopback. Check private visibility, old version rejection, third seat refusal, lobby replacement, duplicate Ready, identical step zero, both directions, locked casts, activation on step 360 and the first shared launch.
+2. Run `npm run server` and serve a production build with `npm run preview -- --host 127.0.0.1`. Open two desktop windows. On A choose Classic PvP and Create room. Copy the code into B and join. Expect a knight on A and a mage on B. Check both see the same readiness labels. A third window should report a failed join.
+3. Ready one seat only and wait. No countdown should run. Leave the lobby from the other seat and join again. Both must confirm again. When both are ready check one three-second countdown, movement on both banks and no queued cast. Each player should be below. Try V and check that neither seat changes.
+4. Leave both heroes centered. As A, time fresh Bolt presses near 4, 6, 8 and 10 seconds from countdown start. Check the shared HP changes, VICTORY on A, DEFEAT on B and Main menu. Opening Settings on B must leave the room running. In a separate duel, close one window mid-fight. Expect a room closure message and no invented winner.
+5. Stop the room server and try creating a room. Check that the error can be dismissed and Play vs AI still works, including pause, resume, seat swap and firing. Leave delay injection and exact perspective comparisons to item 14.
+
 ## Core Acceptance Matrix
 
 | ID | Exercise | Expected evidence |

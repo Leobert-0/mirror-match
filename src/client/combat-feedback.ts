@@ -1,5 +1,5 @@
 import type { Seat } from '../core/arena.ts'
-import { localOutcome, type Match } from '../core/match.ts'
+import { localOutcome, type MatchView } from '../core/match.ts'
 import type { ShotEvent } from '../core/projectiles.ts'
 
 export type Cue = 'play' | 'count' | 'fight' | 'launch' | 'block' | 'hit' | 'VICTORY' | 'DEFEAT' | 'DRAW'
@@ -10,7 +10,7 @@ export function createFeedback(show: (event: ShotEvent) => void, play: (cue: Cue
   let lastStep = -1
   let previousPhase = ''
   const flying = new Set<number>()
-  return (match: Match, viewer: Seat, events: readonly ShotEvent[]) => {
+  return (match: MatchView, viewer: Seat, events: readonly ShotEvent[]) => {
     if (match.step <= lastStep) return
     lastStep = match.step
     for (const event of events) {

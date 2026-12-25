@@ -72,6 +72,12 @@ Buttons provide keyboard focus, press feedback and a named unavailable state. Pr
 | G-02 | During countdown show moving heroes and blocker, locked skill, and proposed early sweep. At activation remove the lock. Keep block, hit and miss visually distinct. Freeze official results before any ending effects. |
 | G-03 | Present VICTORY or DEFEAT from the local seat. Use distinct text for any approved draw, cancellation or interruption. Show only tracked stats. Offer Play Again or Main Menu and later a mutual rematch. |
 
+### Item 13 · Classic private room
+
+- M-01 offers Play vs AI and Classic PvP. The route choice applies only to AI. M-09 shows Full river, Create room and Join. Display the case-sensitive room code, mark the local hero and show both seat states. Allow returning to the menu or correcting a failed join.
+- Enable Ready after the local arena loads and both seats fill. Show the room until the first shared frame arrives. Reset readiness after a lobby departure. Never expose Switch seat in Classic.
+- During a Classic duel, Settings and focus loss clear controls while the match continues. Show Main menu after results. If the room closes before the outcome, offer a return without claiming a win.
+
 ### Item 10 · Controls and settings trial
 
 - In short portrait menus, shrink the knight preview and omit the gameplay tip as needed. Keep route selection and Play together and allow scrolling when the safe area is too short.

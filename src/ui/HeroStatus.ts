@@ -9,7 +9,7 @@ export function platePosition(position: Point, local: boolean, width: number, sc
   return { x: Math.max(half, Math.min(width - half, position.x)), y: position.y + offset }
 }
 
-export function HeroStatus(scene: Scene, maxHp: number) {
+export function HeroStatus(scene: Scene, maxHp: number, rival: string) {
   const plate = scene.add.graphics()
   plate.fillStyle(tint(colors.backing)).fillRoundedRect(-66, -18, 132, 36, 7)
   plate.fillStyle(tint(colors.track)).fillRoundedRect(-58, 6, 116, 7, 3)
@@ -26,7 +26,7 @@ export function HeroStatus(scene: Scene, maxHp: number) {
   return (position: Point, local: boolean, hp: number, elapsedMs: number, reduced: boolean, scale: number) => {
     const center = platePosition(position, local, scene.scale.width, scale)
     group.setScale(scale).setPosition(center.x, center.y)
-    label.setText(local ? 'YOU' : 'AI')
+    label.setText(local ? 'YOU' : rival)
     const color = local ? colors.local : colors.rival
     if (label.style.color !== color) label.setColor(color)
     value.setText(`${hp} HP`)

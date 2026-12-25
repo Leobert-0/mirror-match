@@ -65,7 +65,7 @@ The indicator sweeps automatically between adjustable angular limits at a consta
 | Mode | Earliest phase | Experience |
 |---|---|---|
 | Player vs AI | 1 | Local duel against a simple opponent. Improve its dodge and timing decisions in Phase 2. |
-| Classic PvP | 4 | Casual online duel. Start with private room codes and readiness. Consider public pairing after direct matches are reliable. |
+| Classic PvP | 4 | Item 13 runs private rooms on a local server for two desktop browsers. Public pairing remains deferred. |
 | Ranked PvP | 6 | Validated competitive results, matchmaking, rating, history and leaderboards after Classic and balance checks. |
 
 ### Heroes, maps and equipment
@@ -78,7 +78,7 @@ Item 07 gives both training heroes a shared Bolt and one distinct second skill, 
 
 ## Pages
 
-Screen IDs link the [interface rules](ui-rules.md) and [component registry](ui-registry.md). Several IDs can share a scene. The table describes planned screens. Item 08 offers two shield routes on the Player vs AI start screen, then Play opens G-01 through G-03. The seat switch remains available for testing. Mode selection and other menu destinations remain deferred.
+Screen IDs link the [interface rules](ui-rules.md) and [component registry](ui-registry.md). Several IDs can share a scene. Play vs AI offers two shield routes and a test seat switch. Classic PvP opens M-09 and uses Full river with server-assigned seats. Both modes use G-01 through G-03.
 
 | ID | Screen | First use | Purpose |
 |---|---|---|---|
