@@ -1,0 +1,90 @@
+import { deepEqual, equal, ok, rejects } from 'node:assert/strict'
+import { test } from 'node:test'
+import { setTimeout as delay } from 'node:timers/promises'
+import { Client, type Room } from '@colyseus/sdk'
+import { listenClassic } from '../server/host.ts'
+import { classicVersion, validIntent, type Frame, type Lobby } from '../src/network/classic.ts'
+
+test('Classic accepts only sequenced directions and known skill slots', () => {
+  const input = { sequence: 1, movement: -1 }
+  ok(validIntent(input))
+  ok(validIntent({ ...input, slot: 1 }))
+  for (const bad of [null, [], {}, { ...input, slot: 2 }, { ...input, sequence: 0 },
+    { ...input, sequence: 1.5 }, { ...input, movement: 2 }, { ...input, seat: 'B' },
+    { ...input, damage: 100 }]) equal(validIntent(bad), false)
+})
+
+function observe(room: Room) {
+  const lobbies: Lobby[] = []
+  const frames: Frame[] = []
+  room.onMessage<Lobby>('lobby', lobby => lobbies.push(lobby))
+  room.onMessage<Frame>('frame', frame => frames.push(frame))
+  return { room, lobbies, frames }
+}
+
+async function waitFor(condition: () => boolean) {
+  for (let i = 0; i < 500; i++) {
+    if (condition()) return
+    await delay(10)
+  }
+  throw new Error('Timed out waiting for Classic room update')
+}
+
+test('Classic private room requires two compatible, ready seats and starts once', { timeout: 15000 }, async t => {
+  const server = await listenClassic(0)
+  t.after(() => server.gracefullyShutdown(false))
+  const address = server.transport.server?.address()
+  ok(address && typeof address === 'object')
+  const client = () => new Client(`ws://127.0.0.1:${address.port}`)
+  const options = { version: classicVersion }
+  const a = observe(await client().create('classic', options))
+  const code = a.room.roomId
+  await waitFor(() => a.lobbies.length > 0)
+  deepEqual(a.lobbies[0], { viewer: 'A', seats: { A: 'joined', B: 'open' } })
+  await rejects(client().join('classic', options))
+  await rejects(client().joinById(code, { version: 'old' }))
+  const guest = observe(await client().joinById(code, options))
+  await waitFor(() => guest.lobbies.length > 0)
+  equal(guest.lobbies[0]?.viewer, 'B')
+  a.room.send('ready')
+  a.room.send('ready')
+  await waitFor(() => guest.lobbies.at(-1)?.seats.A === 'ready')
+  equal(a.frames.length, 0)
+  await guest.room.leave()
+  await waitFor(() => a.lobbies.at(-1)?.seats.B === 'open')
+  equal(a.lobbies.at(-1)?.seats.A, 'joined')
+  const b = observe(await client().joinById(code, options))
+  await waitFor(() => b.lobbies.length > 0)
+  await rejects(client().joinById(code, options))
+  b.room.send('ready')
+  await waitFor(() => a.lobbies.at(-1)?.seats.B === 'ready')
+  equal(b.frames.length, 0)
+  a.room.send('ready')
+  await waitFor(() => a.frames.length > 0 && b.frames.length > 0)
+  deepEqual(a.frames[0], b.frames[0])
+  equal(a.frames[0]?.step, 0)
+  equal(a.frames[0]?.countdown, 3)
+  b.room.send('ready')
+  a.room.send('input', { sequence: 1, movement: -1, slot: 0 })
+  a.room.send('input', { sequence: 1, movement: 1 })
+  b.room.send('input', { sequence: 1, movement: 1, slot: 1 })
+  await waitFor(() => a.frames.some(f => f.step >= 364) && b.frames.some(f => f.step >= 364))
+  for (const { frames } of [a, b]) {
+    equal(frames.filter(f => f.step === 0).length, 1)
+    ok(frames.every(f => !f.events.length && !f.duel.shots.length))
+    const active = frames.find(f => f.step === 360)
+    equal(active?.phase.kind, 'active')
+    equal(active?.duel.positions.A.x, 68)
+    equal(active?.duel.positions.B.x, 1212)
+  }
+  a.room.send('input', { sequence: 2, movement: 0, slot: 0 })
+  await waitFor(() => b.frames.some(f => f.events.length > 0) && a.frames.some(f => f.events.length > 0))
+  const launch = a.frames.find(f => f.events.length)
+  equal(launch?.events[0]?.kind, 'launch')
+  equal(launch?.events[0]?.owner, 'A')
+  deepEqual(b.frames.find(f => f.events.length), launch)
+  const closed = new Promise<void>(resolve => b.room.onLeave.once(() => resolve()))
+  await a.room.leave()
+  await closed
+  await rejects(client().joinById(code, options))
+})

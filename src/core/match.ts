@@ -53,6 +53,7 @@ export function createMatch(rules: DuelRules, timing: Timing) {
 }
 
 export type Match = ReturnType<typeof createMatch>
+export type MatchView = Omit<Match, 'advance'>
 
 export function localOutcome(result: Result, viewer: Seat) {
   if (result.winner === null) return 'DRAW'

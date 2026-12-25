@@ -166,9 +166,15 @@ Sort eligible contacts by time within the step. Resolve the first contact for an
 
 ---
 
-## Sync and Backend, Future
+## Sync and Backend
 
 ### Classic PvP in Phase 4
+
+**Item 13 local trial.** [ClassicRoom](../server/ClassicRoom.ts) uses Colyseus private rooms with two seats and one in-memory match. The generated room ID doubles as the case-sensitive invitation code. The room checks the shared `river-1` revision before joining. It binds each connection to a free seat. An open seat prevents readiness. A departure before countdown clears both confirmations. The browser offers Ready after its textures load. Two confirmations lock the room and publish step zero once.
+
+The room runs the existing Full river simulation at 120 steps/s. It accepts a strictly increasing sequence, direction and optional slot per connection. It retains movement and consumes at most one eligible press per step. It sends full snapshots every two steps and on events and results. [Classic client](../src/network/classic-client.ts) sends changes and presents newer snapshots through the same HUD and projection as training. It runs no AI, simulation clock or seat swap. Settings, blur and portrait clear input while the room continues.
+
+This loopback trial has no accounts or remote hosting. Leaving during countdown or combat closes the room without a result. A sealed outcome remains available to the other seat. Reconnection, mutual rematch and any official forfeit policy remain open. The following requirements guide the remaining Phase 4 work.
 
 1. Create or join a private room by code. Bind each connection to a seat. Validate protocol, content revision and chosen hero before readiness.
 2. Announce the authoritative start step and current clock. Synchronize countdown, motion, aim, projectiles, blocker and health for both players. Never run competing start timers.

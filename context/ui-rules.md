@@ -72,8 +72,16 @@ Buttons provide keyboard focus, press feedback and a named unavailable state. Pr
 | G-02 | During countdown show moving heroes and blocker, locked skill, and proposed early sweep. At activation remove the lock. Keep block, hit and miss visually distinct. Freeze official results before any ending effects. |
 | G-03 | Present VICTORY or DEFEAT from the local seat. Use distinct text for any approved draw, cancellation or interruption. Show only tracked stats. Offer Play Again or Main Menu and later a mutual rematch. |
 
+### Item 13 · Classic private room
+
+- M-01 offers Play vs AI and Classic PvP. The route choice applies only to AI. M-09 shows Full river, Create room and Join. Display the case-sensitive room code, mark the local hero and show both seat states. Allow returning to the menu or correcting a failed join.
+- Enable Ready after the local arena loads and both seats fill. Show the room until the first shared frame arrives. Reset readiness after a lobby departure. Never expose Switch seat in Classic.
+- During a Classic duel, Settings and focus loss clear controls while the match continues. Show Main menu after results. If the room closes before the outcome, offer a return without claiming a win.
+
 ### Item 10 · Controls and settings trial
 
+- In short portrait menus, shrink the knight preview and omit the gameplay tip as needed. Keep route selection and Play together and allow scrolling when the safe area is too short.
+- Match shortcuts to the key label at press time. Releasing the same physical key ends the hold even if Shift changed the character in the meantime.
 - M-01 and G-02 share Settings. The sliders button opens M-03. Save applies all five unique shortcuts, effects volume from 0 to 100, reduced motion and dim scenery. Effects are the only audio in the current build. The speaker toggles volume between zero and the last nonzero level in this visit. Save valid preferences locally. Warn if saving fails and allow play.
 - Highlight duplicate bindings and disable Save until resolved. Reset defaults edits the draft. Close or Escape discards it. Keep game shortcuts out of the dialog. Refresh the displayed keys after saving. Opening settings during countdown or combat requires explicit Resume afterward.
 - G-02 reserves a lower strip on touch screens. Hold a direction on the left while tapping a ready tile on the right. Release inside to cast once. Dragging out cancels that press. Clear contacts on resize. Show a landscape prompt in portrait during a duel and pause until explicit Resume. Keep the menu and settings usable in portrait.

@@ -1,11 +1,12 @@
 import type { Seat } from '../core/arena.ts'
-import { localOutcome, type Match } from '../core/match.ts'
+import { localOutcome, type MatchView } from '../core/match.ts'
 
-export function MatchPanels(replay: () => void, resume: () => void) {
+export function MatchPanels(replay: () => void, resume: () => void, classic = false) {
   const banner = document.querySelector<HTMLElement>('#phase')!
   const result = document.querySelector<HTMLElement>('#result')!
   const heading = document.querySelector<HTMLElement>('#outcome')!
   const again = document.querySelector<HTMLButtonElement>('#replay')!
+  again.textContent = classic ? 'Main menu' : 'Play Again'
   const pause = document.querySelector<HTMLElement>('#pause')!
   const paused = document.querySelector<HTMLElement>('#paused')!
   const resumeButton = document.querySelector<HTMLButtonElement>('#resume')!
@@ -22,7 +23,7 @@ export function MatchPanels(replay: () => void, resume: () => void) {
     place(height: number) {
       banner.style.setProperty('--field-height', `${height}px`)
     },
-    show(match: Match, viewer: Seat) {
+    show(match: MatchView, viewer: Seat) {
       const { phase, countdown, starting } = match
       const message = countdown ? `Get ready · ${countdown}` : starting ? 'FIGHT!' : ''
       if (banner.textContent !== message) banner.textContent = message

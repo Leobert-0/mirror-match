@@ -8,12 +8,12 @@ Update after each [build-plan item](build-plan.md). Keep evidence separate from 
 
 | Field | Status |
 |---|---|
-| Current phase | Phase 3, cross-platform improvements. |
-| Last completed | 09 Combat feedback and regression suite, 2026-12-23 |
-| In progress | 10 Controls, settings and responsive layout. Desktop and emulated checks passed. |
-| Next | Run [T16 and T23](test-plan.md#reproducing-item-10) on physical mobile browsers for both seats. |
-| Blocked | No physical mobile browser connected for item 10 acceptance. |
-| Target | Keep movement and casting usable together across desktop and mobile layouts |
+| Current phase | Phase 4, Online Classic PvP |
+| Last completed | 13 Authoritative private room and readiness, local desktop trial, 2026-12-25 |
+| Deferred | Remaining Phase 3 work at the owner's request. Item 10 needs physical T16/T23. Items 11–12 remain open. |
+| Next | 14 Synchronization and perspective validation. Compare both clients under delay using T17 and T24. |
+| Blocked | No current Phase 4 blocker. No physical phone attached for deferred checks. |
+| Target | Confirm agreement on server steps, impacts, release timing and results from both seats. |
 | Evidence | [Tests and desktop browser checks](#device-qa-log). The initial workspace contained planning documents only, without Git metadata or a game build. |
 
 ## How to Update
@@ -32,7 +32,8 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 | Node.js and npm | 24.11.1 and 11.6.2 locally | Windows 10, Node 24+ in manifest for direct TypeScript tests |
 | Phaser, TypeScript and Vite | 4.3.0, 7.1.2 and 8.4.5 | Exact manifest and lockfile pins, clean install, type check, build and preview |
 | Testing and lint tools | Built-in Node tests, @types/node 24.19.5 | Playwright CLI externally for browser QA. No linter configured. |
-| Colyseus, PostgreSQL and Capacitor | Deferred | Revisit during their build phases |
+| Colyseus | @colyseus/core 0.18.30, @colyseus/ws-transport 0.18.5, @colyseus/sdk 0.18.10 | Exact manifest and lockfile pins, clean install and loopback tests |
+| PostgreSQL and Capacitor | Deferred | Revisit during their build phases |
 
 ---
 
@@ -55,13 +56,15 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 
 ### Phase 3 — Cross-Platform Improvements
 
+Remaining checks deferred on 2026-12-25. Resume after the current Classic work. The item 10 fixes are saved on `fix/10-portrait-menu-and-key-release` at `5c162c0`.
+
 - [ ] 10 Controls, settings and responsive layout
 - [ ] 11 Performance and sustained device profiling
 - [ ] 12 Web delivery and compatibility checks
 
 ### Phase 4 — Online Classic PvP
 
-- [ ] 13 Authoritative private room and readiness
+- [x] 13 Authoritative private room and readiness
 - [ ] 14 Synchronization and perspective validation
 - [ ] 15 Recovery, policy and mutual rematch
 
@@ -92,7 +95,7 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 | Multiple abilities, cooldowns and expanded AI | 2 | Items 07–08 verified with both kits, cooldowns, dodges and timed attacks on two shield routes. |
 | Combat feedback | 2 | Item 09 verified with damage, blocks, misses, cooldowns, low HP, optional sound and reduced motion. |
 | Responsive controls and web deployment | 3 | Item 10 controls and settings implemented. Physical mobile verification pending. Deployment remains planned. |
-| Authoritative Classic rooms | 4 | Planned |
+| Authoritative Classic rooms | 4 | Item 13 verified on loopback. Controlled latency and recovery tests pending. |
 | Persistent heroes, profiles, inventory and loadouts | 5 | Planned |
 | Ranked and standings | 6 | Planned |
 | Android package | 7 | Planned, earlier trial possible |
@@ -109,6 +112,12 @@ See [library docs](library-docs.md) for the local workflow. Tool versions below 
 | Reference interpretation | Treat screenshot layout as visual guidance. No approved economy, brand, timer or slot count. | Preserve original content and open decisions | [Design](../design.md) |
 
 ## Decisions Made During Build
+
+### 2026-12-25 · Item 13 · private Classic trial
+
+- The owner requested Phase 4 before the remaining mobile, profiling and hosting work. Keep the existing desktop and touch controls. The private room server binds to loopback for two windows on one computer. No deployment.
+- Q26–28 remain provisional. Use guest connections, the generated case-sensitive room ID and a shared revision check. Keep Full river and fixed kits. Wait for both seats and both Ready messages. Send snapshots every two simulation steps plus events and results. Measure under delay in item 14.
+- Reset confirmations after a lobby departure. Close an interrupted fight without declaring a winner. Preserve sealed results. Leave reconnect, mutual rematch and policy decisions for item 15.
 
 ### 2026-12-23 · Item 10 · controls and preferences trial
 
@@ -228,6 +237,32 @@ These are reversible trials. The Q entries below remain open for balance and pro
 | Q33 | Seat projection and coordinate units | Consistent motion and mirrored feedback | Try vertical reflection only and preserve screen x for both players | Trial 01 |
 
 ## Device QA Log
+
+### 2026-12-25 · Item 13 · local build based on 5c162c0
+
+Windows 10, Node 24.11.1, npm 11.6.2 on `feat/13-classic-private-rooms`. Baseline 64/64. Final `npm run typecheck`, `npm test` (66/66) and `npm run build` passed. An isolated `npm ci --no-audit --no-fund` installed 109 packages and repeated the build and tests. No linter. The main JS chunk still warns at 1,583.02 kB (426.19 kB gzip). Classic loads a separate 176.01 kB chunk (55.60 kB gzip). SDK declaration errors required [skipping declaration internals](library-docs.md#colyseus-phase-4). Strict project checks remain enabled.
+
+| Check | Observed result |
+|---|---|
+| [Room integration](../tests/classic.test.ts) | Node SDK clients on an ephemeral port. Public join, an old revision and a third player were refused. A waiting guest left, both confirmations reset and another guest joined. Repeated Ready produced one shared step zero. After opposite movement both seats reached their limits. No early shot through step 364. Both saw activation on 360 and the same first fresh Bolt. |
+| [Browser flow](test-plan.md#reproducing-item-13) | Headless Chromium 161, Firefox 162 and WebKit 27.2 via external Playwright at 1280 × 720. Server on 127.0.0.1:2567. Created and joined by code, refused a third window, showed Get ready · 3 on both clients and kept assigned seats. Chromium and WebKit used preview port 4197. Firefox initially refused localhost, then passed on IPv4 port 4198 with the returning window focused. |
+| Combat | Chromium stayed centered. Seat B opened Settings during countdown. The room continued. A fired near 4, 6, 8 and 10 seconds. A saw VICTORY with 100 HP and B saw DEFEAT. Main menu returned A to the start without hiding B's result. Separate runs checked movement, both players casting, room closure during combat and return to AI. |
+| Offline fallback | With the server stopped, all three browsers reported a failed create. Closed the panel, selected Fast center, moved, paused via Settings, resumed with cleared input and fired Bolt. |
+
+Local windows only. No hosting, physical mobile testing, controlled network delay, rematch or reconnect checks. Items 14–15 remain open.
+
+### 2026-12-25 · Item 10 · local changes based on f4f6042
+
+Windows 10, Node 24.11.1, npm 11.6.2 on `feat/10-touch-controls-and-settings`. Baseline 62/62. Final `npm run typecheck`, `npm test` (64/64) and `npm run build` passed. The existing Vite chunk warning remains (1,578.68 kB JS, 424.44 kB gzip). No lint script or dependency changes. External Playwright ran against production preview on port 4197 in headless Chromium 161, Firefox 162 and WebKit 27.2. See [reproduction](test-plan.md#reproducing-item-10) and [control tests](../tests/controls.test.ts).
+
+| Check | Observed result |
+|---|---|
+| T16 portrait | At 320 × 480 with simulated top and bottom insets of 44 and 34 px, Play ended at y 538 in Chromium and 539 in Firefox. Neither could scroll to it. After changing the menu to scroll in normal order and letting the knight shrink, the button ended at y 443–445 across all three engines, inside the safe boundary at 446. At 320 × 420 scrolling exposed Play. From 320 × 480, opened and closed Settings, tapped Play, rotated to 844 × 390, resumed at three and tapped Dart on seat B. |
+| T16 landscape | Desktop and emulated touch layouts fit with longer labels at the eight sizes from the previous item 10 run. Touch targets measured at least 48 px. Checked both seats at both limits. |
+| T23 keyboard | All three browsers left Move left held after pressing 1 and releasing it with Shift down. After pairing releases by physical key, both seats stopped and could cast Bolt again with 2 after cooldown. Mixed mouse and keyboard input, drag-out, focused controls and seat swaps passed. |
+| T23 touch emulation | Chromium at 844 × 390 with controlled frames. Held movement through countdown, Bolt and Hammer, canceled a skill by dragging out, canceled movement, swapped seats, rotated, blurred and resumed. Movement plus Bolt worked again after replay. |
+
+**Physical checks pending.** Windows showed no attached mobile device and `adb devices -l` listed none. The USB preview instructions and physical T16/T23 checks remain unverified. Keep item 10 open.
 
 ### 2026-12-23 · Item 10 · local build based on c30d65e
 

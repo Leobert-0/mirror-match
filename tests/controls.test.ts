@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { initial, readPreferences, savePreferences } from '../src/client/preferences.ts'
 import { defaults, keyLabel, validBindings } from '../src/input/bindings.ts'
 import { contact } from '../src/input/pointer.ts'
-import { movement } from '../src/input/keyboard.ts'
+import { heldKeys, movement } from '../src/input/keyboard.ts'
 import { platePosition } from '../src/ui/HeroStatus.ts'
 
 test('T23: releasing a skill cannot release movement or submit the same cast twice', () => {
@@ -48,6 +48,34 @@ test('T16: compact health plates fit at both limits and clear the phase and cont
       ok(local.y + 18 * scale <= 670)
     }
   }
+})
+
+test('T23: a shifted release clears only the binding pressed on that physical key', () => {
+  const keys = heldKeys()
+  ok(keys.press('Digit1', '1'))
+  ok(keys.press('KeyQ', 'a'))
+  equal(keys.press('Digit1', '!'), false)
+  keys.release('Digit1', '!')
+  equal(keys.has('1'), false)
+  ok(keys.has('a'))
+  ok(keys.press('Digit1', '1'))
+  keys.clear()
+  equal(keys.has('a'), false)
+  equal(keys.has('1'), false)
+})
+
+test('T23: duplicate digit keys share one press and code-less events match by character', () => {
+  const keys = heldKeys()
+  ok(keys.press('Digit1', '1'))
+  equal(keys.press('Numpad1', '1'), false)
+  keys.release('Digit1', '1')
+  ok(keys.has('1'))
+  keys.release('Numpad1', 'End')
+  equal(keys.has('1'), false)
+  ok(keys.press('', 'F'))
+  ok(keys.has('f'))
+  keys.release('', 'f')
+  equal(keys.has('f'), false)
 })
 
 test('Keyboard bindings require five distinct supported keys', () => {

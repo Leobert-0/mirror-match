@@ -9,15 +9,18 @@
   <body>
     <section id="start" aria-labelledby="title">
       <div class="intro">
-        <div class="eyebrow">River duel · Player vs AI</div>
+        <div class="eyebrow">River duel · 1 vs 1</div>
         <h1 id="title">Mirror<br><span>Match</span></h1>
         <p>Lead your rival. Shoot past the shield.</p>
         <fieldset class="route">
-          <legend>Shield route</legend>
+          <legend>AI shield route</legend>
           <label><input type="radio" name="route" checked />Full river</label>
           <label><input type="radio" name="route" id="fast-route" />Fast center</label>
         </fieldset>
-        <button class="primary" type="button" id="play">Play</button>
+        <div class="modes">
+          <button class="primary" type="button" id="play">Play vs AI</button>
+          <button type="button" id="classic" aria-haspopup="dialog">Classic PvP</button>
+        </div>
       </div>
       <div class="hero-preview"><span>You · Knight</span></div>
       <button id="settings" type="button" aria-label="Settings" title="Settings" aria-haspopup="dialog">
@@ -35,6 +38,26 @@
         </svg>
       </button>
     </section>
+    <dialog id="room" aria-labelledby="room-title">
+      <header><h2 id="room-title">Classic PvP</h2><button type="button" id="room-close" aria-label="Close room">×</button></header>
+      <p class="room-map">Private duel · Full river</p>
+      <form id="room-entry">
+        <button class="primary" type="button" id="create-room">Create room</button>
+        <label for="join-code">Join with a room code</label>
+        <div><input id="join-code" required maxlength="32" autocapitalize="off" spellcheck="false" autocomplete="off" />
+          <button type="submit" id="join-room">Join</button></div>
+      </form>
+      <section id="room-seats" hidden>
+        <div class="room-code">Room code <strong id="room-code"></strong></div>
+        <div id="players" aria-live="polite">
+          <p><span>Knight</span><strong></strong></p>
+          <p><span>Mage</span><strong></strong></p>
+        </div>
+        <button type="button" class="primary" id="ready" disabled>Ready</button>
+      </section>
+      <p role="status" id="room-status"></p>
+      <button type="button" id="leave-room" hidden>Back to menu</button>
+    </dialog>
     <dialog id="preferences" aria-labelledby="settings-title">
       <form>
         <header><h2 id="settings-title">Settings</h2><button type="button" id="cancel" aria-label="Close settings">×</button></header>

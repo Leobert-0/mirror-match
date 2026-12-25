@@ -1,15 +1,17 @@
 import type { Movement, Seat } from '../core/arena.ts'
 import type { DuelRules } from '../core/duel.ts'
-import type { Match } from '../core/match.ts'
+import type { MatchView } from '../core/match.ts'
 import { keyLabel, type Bindings } from '../input/bindings.ts'
 import { MovePad } from './MovePad.ts'
 import { SkillTile } from './SkillTile.ts'
 
 export function KeyboardHints(
   rules: DuelRules, stepsPerSec: number, swap: () => void, requestSkill: (slot: number) => void,
+  classic = false,
 ) {
   const controls = document.querySelector<HTMLElement>('#controls')!
   const swapButton = document.querySelector<HTMLButtonElement>('#swap')!
+  swapButton.hidden = classic
   const identity = document.querySelector<HTMLElement>('#identity')!
   const left = document.querySelector<HTMLButtonElement>('#left')!
   const right = document.querySelector<HTMLButtonElement>('#right')!
@@ -43,13 +45,13 @@ export function KeyboardHints(
     },
     showSeat(viewer: Seat) {
       const hero = rules.heroes[viewer]
-      identity.textContent = `Seat ${viewer}. You control the ${hero.id} below. The AI controls the upper hero.`
+      identity.textContent = `Seat ${viewer}. You control the ${hero.id} below. ${classic ? 'Your rival' : 'The AI'} controls the upper hero.`
       tiles.forEach((tile, slot) => {
         const id = hero.skillIds[slot]
         tile.setAbility(id, id ? rules.abilities[id] : undefined)
       })
     },
-    showSkills(match: Match, viewer: Seat, pressed: (slot: number) => boolean, finished: boolean) {
+    showSkills(match: MatchView, viewer: Seat, pressed: (slot: number) => boolean, finished: boolean) {
       tiles.forEach((tile, slot) => {
         tile.show(match.skillState(viewer, slot), stepsPerSec, finished, pressed(slot))
       })
