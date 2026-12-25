@@ -10,7 +10,7 @@ Update after each [build-plan item](build-plan.md). Keep evidence separate from 
 |---|---|
 | Current phase | Phase 3, cross-platform improvements. |
 | Last completed | 09 Combat feedback and regression suite, 2026-12-23 |
-| In progress | 10 Controls, settings and responsive layout. Desktop and emulated checks passed. |
+| In progress | 10 Controls, settings and responsive layout. Fixed portrait Play access and stuck digit shortcuts. Desktop and emulated checks passed. |
 | Next | Run [T16 and T23](test-plan.md#reproducing-item-10) on physical mobile browsers for both seats. |
 | Blocked | No physical mobile browser connected for item 10 acceptance. |
 | Target | Keep movement and casting usable together across desktop and mobile layouts |
@@ -228,6 +228,19 @@ These are reversible trials. The Q entries below remain open for balance and pro
 | Q33 | Seat projection and coordinate units | Consistent motion and mirrored feedback | Try vertical reflection only and preserve screen x for both players | Trial 01 |
 
 ## Device QA Log
+
+### 2026-12-25 · Item 10 · local changes based on f4f6042
+
+Windows 10, Node 24.11.1, npm 11.6.2 on `feat/10-touch-controls-and-settings`. Baseline 62/62. Final `npm run typecheck`, `npm test` (64/64) and `npm run build` passed. The existing Vite chunk warning remains (1,578.68 kB JS, 424.44 kB gzip). No lint script or dependency changes. External Playwright ran against production preview on port 4197 in headless Chromium 161, Firefox 162 and WebKit 27.2. See [reproduction](test-plan.md#reproducing-item-10) and [control tests](../tests/controls.test.ts).
+
+| Check | Observed result |
+|---|---|
+| T16 portrait | At 320 × 480 with simulated top and bottom insets of 44 and 34 px, Play ended at y 538 in Chromium and 539 in Firefox. Neither could scroll to it. After changing the menu to scroll in normal order and letting the knight shrink, the button ended at y 443–445 across all three engines, inside the safe boundary at 446. At 320 × 420 scrolling exposed Play. From 320 × 480, opened and closed Settings, tapped Play, rotated to 844 × 390, resumed at three and tapped Dart on seat B. |
+| T16 landscape | Desktop and emulated touch layouts fit with longer labels at the eight sizes from the previous item 10 run. Touch targets measured at least 48 px. Checked both seats at both limits. |
+| T23 keyboard | All three browsers left Move left held after pressing 1 and releasing it with Shift down. After pairing releases by physical key, both seats stopped and could cast Bolt again with 2 after cooldown. Mixed mouse and keyboard input, drag-out, focused controls and seat swaps passed. |
+| T23 touch emulation | Chromium at 844 × 390 with controlled frames. Held movement through countdown, Bolt and Hammer, canceled a skill by dragging out, canceled movement, swapped seats, rotated, blurred and resumed. Movement plus Bolt worked again after replay. |
+
+**Physical checks pending.** Windows showed no attached mobile device and `adb devices -l` listed none. The USB preview instructions and physical T16/T23 checks remain unverified. Keep item 10 open.
 
 ### 2026-12-23 · Item 10 · local build based on c30d65e
 

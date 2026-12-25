@@ -389,17 +389,19 @@ h1 span { color: var(--primary); }
 @media (orientation: portrait) {
   #start:not([hidden]) {
     background-image: linear-gradient(rgb(16 27 45 / 20%), rgb(16 27 45 / 88%) 65%), url('../assets/river.png');
-    flex-direction: column-reverse;
+    /* Keep overflow below the first row so Play stays reachable by scrolling. */
+    flex-direction: column;
     justify-content: center;
-    gap: 6vh;
-    padding: calc(var(--safe-top) + 70px) 4vw calc(var(--safe-bottom) + 24px);
+    gap: max(2.7em, 6dvh);
+    padding: calc(var(--safe-top) + 76px) 4vw calc(var(--safe-bottom) + 12px);
     text-align: center;
     font-size: clamp(13px, 3.7vw, 20px);
     overflow-y: auto;
     justify-content: safe center;
   }
-  .hero-preview { width: min(52vw, 26vh); flex-shrink: 0; }
-  h1 { font-size: min(17vw, 10vh); }
+  .hero-preview { order: -1; width: auto; height: min(52vw, 26dvh); min-height: 64px; }
+  .intro { flex-shrink: 0; }
+  h1 { font-size: min(17vw, 10dvh); }
   .route, #play { margin-inline: auto; }
   #controls:not([hidden]), #arena { visibility: hidden; }
   body:has(#start[hidden]):has(#controls:not([hidden])) #rotate {
@@ -408,6 +410,11 @@ h1 span { color: var(--primary); }
     place-items: center;
     font-size: 1.25rem;
   }
+}
+
+@media (orientation: portrait) and (max-height: 680px) {
+  h1 { font-size: 8dvh; }
+  #start .intro p { display: none; }
 }
 
 /* Fit the entire arena above the thumb controls, including on notched screens. */
