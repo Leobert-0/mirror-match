@@ -47,6 +47,8 @@ These versions cover Play, Settings, Classic rooms and G-01 through G-03. Item 1
 
 ## Shared Style Foundation
 
+Item 14 checks both Classic views with [rival interpolation](../src/client/projection.ts). Only the rival and its attached labels blend between adjacent poses. The guide, shots and contact events use the received step.
+
 Use [design.md](../design.md) and [ui-tokens.md](ui-tokens.md). Prefer a shared binding label, focus treatment, action button and status plate where reuse exists. Keep world anchors in the projected arena layer and screen controls in the HUD layer. UI code may request actions and must never assign combat state.
 
 ---

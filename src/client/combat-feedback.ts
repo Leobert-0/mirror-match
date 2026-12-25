@@ -10,7 +10,7 @@ export function createFeedback(show: (event: ShotEvent) => void, play: (cue: Cue
   let lastStep = -1
   let previousPhase = ''
   const flying = new Set<number>()
-  return (match: MatchView, viewer: Seat, events: readonly ShotEvent[]) => {
+  return (match: Pick<MatchView, 'step' | 'phase' | 'countdown'>, viewer: Seat, events: readonly ShotEvent[]) => {
     if (match.step <= lastStep) return
     lastStep = match.step
     for (const event of events) {

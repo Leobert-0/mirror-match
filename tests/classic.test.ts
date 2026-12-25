@@ -6,10 +6,11 @@ import { listenClassic } from '../server/host.ts'
 import { classicVersion, validIntent, type Frame, type Lobby } from '../src/network/classic.ts'
 
 test('Classic accepts only sequenced directions and known skill slots', () => {
-  const input = { sequence: 1, movement: -1 }
+  const input = { round: 1, seenStep: 0, sequence: 1, movement: -1 }
   ok(validIntent(input))
   ok(validIntent({ ...input, slot: 1 }))
   for (const bad of [null, [], {}, { ...input, slot: 2 }, { ...input, sequence: 0 },
+    { ...input, seenStep: -1 }, { ...input, round: 0 }, { ...input, seenStep: Infinity },
     { ...input, sequence: 1.5 }, { ...input, movement: 2 }, { ...input, seat: 'B' },
     { ...input, damage: 100 }]) equal(validIntent(bad), false)
 })
@@ -32,6 +33,7 @@ async function waitFor(condition: () => boolean) {
 
 test('Classic private room requires two compatible, ready seats and starts once', { timeout: 15000 }, async t => {
   const server = await listenClassic(0)
+  server.simulateLatency(100)
   t.after(() => server.gracefullyShutdown(false))
   const address = server.transport.server?.address()
   ok(address && typeof address === 'object')
@@ -65,9 +67,10 @@ test('Classic private room requires two compatible, ready seats and starts once'
   equal(a.frames[0]?.step, 0)
   equal(a.frames[0]?.countdown, 3)
   b.room.send('ready')
-  a.room.send('input', { sequence: 1, movement: -1, slot: 0 })
-  a.room.send('input', { sequence: 1, movement: 1 })
-  b.room.send('input', { sequence: 1, movement: 1, slot: 1 })
+  const first = { round: 1, seenStep: 0, sequence: 1 }
+  a.room.send('input', { ...first, movement: -1, slot: 0 })
+  a.room.send('input', { ...first, movement: 1 })
+  b.room.send('input', { ...first, movement: 1, slot: 1 })
   await waitFor(() => a.frames.some(f => f.step >= 364) && b.frames.some(f => f.step >= 364))
   for (const { frames } of [a, b]) {
     equal(frames.filter(f => f.step === 0).length, 1)
@@ -77,9 +80,21 @@ test('Classic private room requires two compatible, ready seats and starts once'
     equal(active?.duel.positions.A.x, 68)
     equal(active?.duel.positions.B.x, 1212)
   }
-  a.room.send('input', { sequence: 2, movement: 0, slot: 0 })
+  const seen = a.frames.at(-1)!
+  const press = { round: 1, seenStep: seen.step, sequence: 2, movement: 0, slot: 0 }
+  a.room.send('input', { ...press, damage: 100, winner: 'A' })
+  a.room.send('input', { ...press, sequence: 3, seenStep: 0 })
+  a.room.send('input', press)
+  a.room.send('input', { ...press, slot: 1 })
   await waitFor(() => b.frames.some(f => f.events.length > 0) && a.frames.some(f => f.events.length > 0))
   const launch = a.frames.find(f => f.events.length)
+  ok(launch)
+  deepEqual(launch.processed, { A: 2, B: 1 })
+  equal(launch.events.length, 1)
+  equal(launch.duel.shots[0]?.skillId, 'bolt')
+  const degrees = Math.abs(launch.duel.sweeps.A.value - seen.duel.sweeps.A.value) * 180 / Math.PI
+  t.diagnostic(`100 ms injected RTT, observed step ${seen.step}, release ${launch.step}, error ${degrees.toFixed(2)} degrees`)
+  ok(launch.step > seen.step)
   equal(launch?.events[0]?.kind, 'launch')
   equal(launch?.events[0]?.owner, 'A')
   deepEqual(b.frames.find(f => f.events.length), launch)

@@ -17,22 +17,26 @@ export async function connectClassic(code: string, update: (lobby: Lobby) => voi
   })
   let movement: Movement = 0
   let sequence = 0
-  let lastStep = -1
+  let latest: Frame | undefined
+  let displayed: Frame | undefined
   return {
     code: room.roomId,
     ready: () => room.send('ready'),
     leave: () => room.leave(),
+    presented() { displayed = latest },
     input(direction: Movement, slot?: number) {
-      if (!connected || lastStep < 0 || (slot === undefined && direction === movement)) return
+      if (!connected || !displayed || displayed.round !== latest?.round ||
+          (slot === undefined && direction === movement)) return
       movement = direction
-      const intent: Intent = { sequence: ++sequence, movement }
+      const intent: Intent = { round: displayed.round, seenStep: displayed.step, sequence: ++sequence, movement }
       if (slot !== undefined) intent.slot = slot
       room.send('input', intent)
     },
     receive(show: (view: MatchView, events: Frame['events']) => void) {
       return room.onMessage<Frame>('frame', frame => {
-        if (frame.step <= lastStep) return
-        lastStep = frame.step
+        if (latest && (frame.round < latest.round ||
+            (frame.round === latest.round && frame.step <= latest.step))) return
+        latest = frame
         show({
           ...frame,
           skillState: (seat, slot) => skillState(frame.duel.readySteps[seat], slot,

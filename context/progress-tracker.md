@@ -9,11 +9,11 @@ Update after each [build-plan item](build-plan.md). Keep evidence separate from 
 | Field | Status |
 |---|---|
 | Current phase | Phase 4, Online Classic PvP |
-| Last completed | 13 Authoritative private room and readiness, local desktop trial, 2026-12-25 |
+| Last completed | 14 Synchronization and perspective validation, 2026-12-25 |
 | Deferred | Remaining Phase 3 work at the owner's request. Item 10 needs physical T16/T23. Items 11–12 remain open. |
-| Next | 14 Synchronization and perspective validation. Compare both clients under delay using T17 and T24. |
+| Next | 15 Recovery, policy and mutual rematch. Verify T25. |
 | Blocked | No current Phase 4 blocker. No physical phone attached for deferred checks. |
-| Target | Confirm agreement on server steps, impacts, release timing and results from both seats. |
+| Target | Recover a dropped seat and require two votes for a fresh round. |
 | Evidence | [Tests and desktop browser checks](#device-qa-log). The initial workspace contained planning documents only, without Git metadata or a game build. |
 
 ## How to Update
@@ -65,7 +65,7 @@ Remaining checks deferred on 2026-12-25. Resume after the current Classic work. 
 ### Phase 4 — Online Classic PvP
 
 - [x] 13 Authoritative private room and readiness
-- [ ] 14 Synchronization and perspective validation
+- [x] 14 Synchronization and perspective validation
 - [ ] 15 Recovery, policy and mutual rematch
 
 ### Phase 5 — Progression and Content
@@ -95,7 +95,7 @@ Remaining checks deferred on 2026-12-25. Resume after the current Classic work. 
 | Multiple abilities, cooldowns and expanded AI | 2 | Items 07–08 verified with both kits, cooldowns, dodges and timed attacks on two shield routes. |
 | Combat feedback | 2 | Item 09 verified with damage, blocks, misses, cooldowns, low HP, optional sound and reduced motion. |
 | Responsive controls and web deployment | 3 | Item 10 controls and settings implemented. Physical mobile verification pending. Deployment remains planned. |
-| Authoritative Classic rooms | 4 | Item 13 verified on loopback. Controlled latency and recovery tests pending. |
+| Authoritative Classic rooms | 4 | Items 13–14 verified on loopback with controlled delay. Recovery pending. |
 | Persistent heroes, profiles, inventory and loadouts | 5 | Planned |
 | Ranked and standings | 6 | Planned |
 | Android package | 7 | Planned, earlier trial possible |
@@ -112,6 +112,10 @@ Remaining checks deferred on 2026-12-25. Resume after the current Classic work. 
 | Reference interpretation | Treat screenshot layout as visual guidance. No approved economy, brand, timer or slot count. | Preserve original content and open decisions | [Design](../design.md) |
 
 ## Decisions Made During Build
+
+### 2026-12-25 · Item 14 · Q27 timing trial
+
+Use round-scoped sequences and a 60-step maximum observation age. Require a cast to be available at both the displayed step and server acceptance. Sample release on the next server step. Keep the resulting timing error visible in test evidence. No client aim, rewind or prediction. Smooth only the rival between adjacent snapshots.
 
 ### 2026-12-25 · Item 13 · private Classic trial
 
@@ -237,6 +241,14 @@ These are reversible trials. The Q entries below remain open for balance and pro
 | Q33 | Seat projection and coordinate units | Consistent motion and mirrored feedback | Try vertical reflection only and preserve screen x for both players | Trial 01 |
 
 ## Device QA Log
+
+### 2026-12-25 · Item 14 · local build based on 64f74c0
+
+Windows 10, Node 24.11.1 and npm 11.6.2. Type checking, 69/69 tests and production build passed. Existing chunk warning. [T17 and T24 reproduction](test-plan.md#reproducing-item-14).
+
+- Two headless Chromium 161 clients at 1280 × 720 on port 4198, Colyseus with 100 ms simulated round-trip delay. Both moved to x 1212 and saw themselves below. Decoded and compared all 786 delivered frame messages, including positions, sweeps, events, acknowledgements and result. Identical through step 1559. A launched at 462, blocked at 475 with no damage. Hits at 769, 1008, 1251 and 1487. A saw VICTORY and B saw DEFEAT.
+- Displayed steps 444, 702, 942, 1184 and 1422 led to releases at 462, 720, 959, 1202 and 1438. The sweep moved 10.13°–11.40° over 16–18 steps. This includes browser and scheduling time. No competitive tolerance selected.
+- SDK and isolated tests rejected stale rounds, steps, duplicate sequences and invalid claims. Locked presses delivered after unlock did not launch. Repeated snapshots produced one set of cues. No real internet measurements.
 
 ### 2026-12-25 · Item 13 · local build based on 5c162c0
 

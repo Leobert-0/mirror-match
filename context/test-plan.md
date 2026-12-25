@@ -123,6 +123,12 @@ Record T16 and T23 separately for each seat with the browser bars visible and co
 4. Leave both heroes centered. As A, time fresh Bolt presses near 4, 6, 8 and 10 seconds from countdown start. Check the shared HP changes, VICTORY on A, DEFEAT on B and Main menu. Opening Settings on B must leave the room running. In a separate duel, close one window mid-fight. Expect a room closure message and no invented winner.
 5. Stop the room server and try creating a room. Check that the error can be dismissed and Play vs AI still works, including pause, resume, seat swap and firing. Leave delay injection and exact perspective comparisons to item 14.
 
+### Reproducing item 14
+
+1. Run `npm test`. [Room checks](../tests/classic.test.ts) inject 100 ms round-trip delay and report sweep error. [Step fixtures](../tests/classic-sync.test.ts) exercise stale, duplicate and premature inputs, acknowledgements, interpolation, blocking, damage and results.
+2. Set `COLYSEUS_LATENCY=100` for the server process and repeat the two-window setup in item 13. Hold right on both seats through step 220. Both should reach x 1212. On A tap Bolt when the displayed step is near 444, 702, 942, 1182 and 1422. These timings depend on scheduling. Aim for a block on the first shot and four hits afterward.
+3. Capture the ordered Classic frame payloads from both WebSockets. Compare them at each matching round and step, including events, HP, sweeps and the sealed result. For each launch compare the sweep angle at the sent input's seenStep with the angle at launch. Verify that the UI shows complementary outcomes. Remove the delay setting for ordinary play.
+
 ## Core Acceptance Matrix
 
 | ID | Exercise | Expected evidence |

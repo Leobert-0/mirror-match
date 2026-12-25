@@ -19,7 +19,7 @@ import { AimGuide } from './AimGuide.ts'
 import { BlockerView } from './BlockerView.ts'
 import { ProjectileView } from './ProjectileView.ts'
 import { ImpactView } from './ImpactView.ts'
-import { project, projectDirection } from './projection.ts'
+import { project, projectDirection, smoothRival } from './projection.ts'
 
 export class ArenaView extends Scene {
   private readonly arena: DuelRules
@@ -80,8 +80,14 @@ export class ArenaView extends Scene {
     const keyboard = bindKeyboard(value.keys, swapSeat, ready, () => !match || !!clock?.paused || dialog.open || portrait.matches)
     const hints = KeyboardHints(arena, timing.stepsPerSec, swapSeat, keyboard.requestSkill, !!classic)
     const panels = MatchPanels(replay, resume, !!classic)
+    let travel: { fromX: number; startMs: number; durationMs: number } | undefined
     const unsubscribe = classic?.connection.receive((view, events) => {
       if (!match) classic.started()
+      const gap = match ? view.step - match.step : 0
+      travel = match && gap > 0 && gap <= 2 && !events.length && match.phase.kind === view.phase.kind
+        ? { fromX: match.duel.positions[viewer === 'A' ? 'B' : 'A'].x,
+          startMs: performance.now(), durationMs: gap * 1000 / timing.stepsPerSec }
+        : undefined
       match = view
       feedback(view, viewer, events)
     })
@@ -175,15 +181,18 @@ export class ArenaView extends Scene {
       const finished = phase.kind === 'ending' || phase.kind === 'results'
       const body = { x: duel.blocker.value, y: arena.blocker.y }
       blocker(project(body, viewer, arena.height), duel.blocker.direction)
-      heroes.A(project(duel.positions.A, viewer, arena.height), viewer, duel.hp.A, elapsedMs, minimal, plateScale)
-      heroes.B(project(duel.positions.B, viewer, arena.height), viewer, duel.hp.B, elapsedMs, minimal, plateScale)
+      const positions = travel ? smoothRival(duel.positions, viewer, travel.fromX,
+        (performance.now() - travel.startMs) / travel.durationMs) : duel.positions
+      heroes.A(project(positions.A, viewer, arena.height), viewer, duel.hp.A, elapsedMs, minimal, plateScale)
+      heroes.B(project(positions.B, viewer, arena.height), viewer, duel.hp.B, elapsedMs, minimal, plateScale)
       const pose = launchPose(arena, duel, viewer)
       guide(project(pose.origin, viewer, arena.height), projectDirection(pose.direction, viewer), !finished)
       projectiles(duel.shots, viewer, minimal)
-      impacts.update(viewer, duel.positions, elapsedMs, minimal, plateScale)
+      impacts.update(viewer, positions, elapsedMs, minimal, plateScale)
       hints.showMovement(finished ? 0 : direction)
       hints.showSkills(match, viewer, keyboard.firing, finished)
       panels.show(match, viewer)
+      classic?.connection.presented()
     }
     const showArena = () => {
       loading.hidden = true

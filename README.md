@@ -81,6 +81,6 @@ The [test plan](context/test-plan.md#reproducing-item-10) includes checks for ke
 
 ## Roadmap
 
-Next is item 14, synchronization and perspective validation. Physical mobile checks, performance profiling and web delivery in Phase 3 are deferred.
+Next is item 15, recovery and mutual rematch. Physical mobile checks, performance profiling and web delivery in Phase 3 are deferred.
 
 [Build plan](context/build-plan.md) · [Progress tracker](context/progress-tracker.md) · [Combat rules](context/combat-systems.md) · [Architecture](context/architecture.md) · [Artwork and provenance](src/assets/README.md)
