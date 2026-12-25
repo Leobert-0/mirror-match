@@ -68,6 +68,8 @@ Remaining checks deferred on 2026-12-25. Resume after the current Classic work. 
 - [x] 14 Synchronization and perspective validation
 - [x] 15 Recovery, policy and mutual rematch
 
+**Items 14–15 checkpoint** · `feat/14-15-classic-pvp-sync-and-rematches` builds on the private rooms in item 13. [4bba4b9](https://github.com/Leobert-0/mirror-match/commit/4bba4b9) synchronizes both views and validates delayed inputs. [425172a](https://github.com/Leobert-0/mirror-match/commit/425172a) reserves dropped seats for 10 seconds, preserves confirmed results and requires both players to agree to a rematch.
+
 ### Phase 5 — Progression and Content
 
 - [ ] 16 Profiles and persistent inventory
