@@ -1,0 +1,72 @@
+.modes {
+  display: flex;
+  align-items: stretch;
+  gap: .6em;
+}
+
+.modes #play { margin: 0; min-width: 7em; padding-inline: .8em; }
+#classic, #join-room, #leave-room {
+  color: var(--local);
+  background: var(--panel);
+  border: 2px solid var(--local);
+  border-radius: .55em;
+}
+#classic:hover, #room button:not(.primary):hover { background: var(--track); }
+#swap[hidden], #room [hidden] { display: none; }
+#exit-duel[hidden], #rematch[hidden] { display: none; }
+#exit-duel { color: var(--rival); }
+#rematch-status { font-size: max(12px, .85em); color: var(--muted); margin: .6em auto; }
+#rematch { margin: auto; font-size: max(12px, 1em); }
+#rematch:disabled { background: var(--track); box-shadow: none; }
+#rematch:not([hidden]) + #replay { color: var(--text); background: var(--panel); }
+.room-policy { font-size: .85em; font-weight: 500; color: var(--muted); }
+#room[open] ~ #controls { visibility: hidden; }
+#room[open] ~ #arena canvas { visibility: hidden; }
+#room[open] ~ #arena { background: url('../assets/river.png') center / cover; }
+
+#room {
+  box-sizing: border-box;
+  width: min(390px, 92vw);
+  max-height: 92dvh;
+  padding: 16px 24px 22px;
+  border: 2px solid var(--track);
+  border-radius: 16px;
+  background: var(--backing);
+  color: var(--text);
+}
+#room::backdrop { background: rgb(5 13 25 / 78%); }
+#room header, #room-entry div, #players p, .room-code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#room h2, #players p { margin: 0; }
+#room-close { font-size: 24px; width: 44px; height: 44px; padding: 0; }
+.room-map { color: var(--muted); margin: 0 0 18px; }
+#room button:not(#room-close) { min-height: 46px; }
+#room .primary, #leave-room { width: 100%; }
+#room button:disabled { background: var(--track); color: var(--muted); box-shadow: none; }
+#room-entry label { display: block; margin: 20px 0 8px; }
+#join-code, #room-code {
+  font: bold 1.18em monospace;
+  letter-spacing: .05em;
+  color: var(--primary);
+}
+#join-code {
+  min-width: 0;
+  width: 100%;
+  background: var(--panel);
+  border: 2px solid var(--track);
+  border-radius: 8px;
+  padding: .55em;
+}
+#players { margin: 14px 0; padding: 12px; background: var(--panel); border-radius: 8px; }
+#players p + p { margin-top: 10px; }
+#players strong { color: var(--local); }
+#room-status { color: var(--muted); font-size: .9em; }
+#room-status:empty { display: none; }
+#room-code { user-select: all; }
+@media (orientation: portrait) {
+  .modes { justify-content: center; }
+}

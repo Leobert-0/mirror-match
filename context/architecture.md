@@ -166,9 +166,19 @@ Sort eligible contacts by time within the step. Resolve the first contact for an
 
 ---
 
-## Sync and Backend, Future
+## Sync and Backend
 
 ### Classic PvP in Phase 4
+
+**Item 13 local trial.** [ClassicRoom](../server/ClassicRoom.ts) uses Colyseus private rooms with two seats and one in-memory match. The generated room ID doubles as the case-sensitive invitation code. The room checks the shared [protocol revision](../src/network/classic.ts) before joining. It binds each connection to a free seat. An open seat prevents readiness. A departure before countdown clears both confirmations. The browser offers Ready after its textures load. Two confirmations lock the room and publish step zero once.
+
+The room runs the existing Full river simulation at 120 steps/s. It accepts a strictly increasing sequence, direction and optional slot per connection. It retains movement and consumes at most one eligible press per step. It sends full snapshots every two steps and on events and results. [Classic client](../src/network/classic-client.ts) sends changes and presents newer snapshots through the same HUD and projection as training. It runs no AI, simulation clock or seat swap. Settings, blur and portrait clear input while the room continues.
+
+**Item 14.** The [round adapter](../server/classic-round.ts) owns input order and the shared match. Each message includes the room-local round number and the last displayed step. Reject older rounds, repeated sequences, regressing steps, future steps and observations older than 60 steps. Keep legal movement separate from a rejected cast. Check countdown and readiness at observation and acceptance, then use the actual release pose. Frames include each seat's latest processed sequence. Smooth rival travel over at most two steps and snap across events or discontinuities. No prediction or backdating.
+
+**Item 15.** In `river-3`, renew held movement every 30 displayed steps. Stop after 120 server steps without renewal. A drop immediately clears movement, any pending cast and both rematch votes. Reserve that session for 10 seconds while the simulation continues. After Colyseus validates the reconnect token, bind the replacement connection to the same seat and send a complete snapshot without old events. Keep sequence numbers across reconnect. Clear local controls, interpolation and effects, and track live projectile IDs for future impacts.
+
+After results, accept one vote per present seat for the current round. Both votes trigger a new match in the same locked room with the next round number and fresh input sequences. Explicit leave or expiry before a sealed result closes the room without a winner. The client retains any sealed outcome it already received if the server disappears. There is no durable match storage.
 
 1. Create or join a private room by code. Bind each connection to a seat. Validate protocol, content revision and chosen hero before readiness.
 2. Announce the authoritative start step and current clock. Synchronize countdown, motion, aim, projectiles, blocker and health for both players. Never run competing start timers.

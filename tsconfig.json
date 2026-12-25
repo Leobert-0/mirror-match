@@ -5,6 +5,8 @@
     "moduleResolution": "bundler",
     "types": ["vite/client", "node"],
     "strict": true,
+    // Colyseus SDK 0.18.10 has incompatible HTTP.del declaration defaults under TS 7.
+    "skipLibCheck": true,
     "erasableSyntaxOnly": true,
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
@@ -14,5 +16,5 @@
     "noUnusedParameters": true,
     "noImplicitOverride": true
   },
-  "include": ["src", "tests"]
+  "include": ["src", "server", "tests"]
 }

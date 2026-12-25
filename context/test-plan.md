@@ -108,6 +108,33 @@ Use constructed fixture values independent of release balance. A strictly center
 3. T16 — Check both local seats at both ends. Keep health, guide, incoming shots and shield visible. Try 480 × 320, 844 × 390 and 1280 × 720. Lengthen Move to Move left or right and Switch seat to Switch viewing seat. Check focus, status text and safe areas. Open the menu in portrait, select Play and rotate to landscape. Countdown must wait for Resume.
 4. T23 — On desktop hold a movement key and click a skill, then hold a direction button and use a skill key. On touch hold left, tap Bolt and the second skill with another finger. Only the selected skill should start recovery on each tap. Hold through unlock and verify a fresh press is required. Drag a skill press off the button. Check movement continues and that skill stays ready.
 5. Cancel movement, change seats, resize, rotate and interrupt with active contacts. Repeat each separately. Expect neutral movement and no deferred cast. Resume explicitly after interruption or portrait. Repeat from the opposite seat and after Play Again. Check that mute persists before repeating the quiet item 09 fixture.
+6. T16 — In portrait at 320 × 480, simulate 44 px above and 34 px below using `--safe-top` and `--safe-bottom`. Check Settings, both routes and the entire Play button. Reduce height to 420 px and scroll to Play. Start a duel, rotate to 844 × 390 and check that Resume starts the count at three.
+7. T23 — Bind Move left to 1 and Bolt to 2. Hold 1, press and hold 2 while ready, then hold Shift. Release both digits before Shift. Movement should stop and a fresh 2 should cast once after recovery. Repeat from the other seat.
+
+**Physical Android check over USB (optional setup).** With one authorized phone listed by `adb devices -l`, run `npm run build` and `npm run preview -- --port 4197 --strictPort`. In another terminal run `adb reverse --no-rebind tcp:4197 tcp:4197` and open `http://localhost:4197/` in the phone browser. This keeps the preview local. After testing, remove the mapping you created with `adb reverse --remove tcp:4197`.
+
+Record T16 and T23 separately for each seat with the browser bars visible and collapsed where possible. Include thumb reach, cutout clearance, app switching during a two-finger hold, rotation and replay. Use actual touches on the device.
+
+### Reproducing item 13
+
+1. Run `npm test`. [Classic room tests](../tests/classic.test.ts) exercise real WebSocket clients on loopback. Check private visibility, old version rejection, third seat refusal, lobby replacement, duplicate Ready, identical step zero, both directions, locked casts, activation on step 360 and the first shared launch.
+2. Run `npm run server` and serve a production build with `npm run preview -- --host 127.0.0.1`. Open two desktop windows. On A choose Classic PvP and Create room. Copy the code into B and join. Expect a knight on A and a mage on B. Check both see the same readiness labels. A third window should report a failed join.
+3. Ready one seat only and wait. No countdown should run. Leave the lobby from the other seat and join again. Both must confirm again. When both are ready check one three-second countdown, movement on both banks and no queued cast. Each player should be below. Try V and check that neither seat changes.
+4. Leave both heroes centered. As A, time fresh Bolt presses near 4, 6, 8 and 10 seconds from countdown start. Check the shared HP changes, VICTORY on A, DEFEAT on B and Main menu. Opening Settings on B must leave the room running. In a separate duel, choose Leave mid-fight. Expect a room closure message and no invented winner.
+5. Stop the room server and try creating a room. Check that the error can be dismissed and Play vs AI still works, including pause, resume, seat swap and firing. Leave delay injection and exact perspective comparisons to item 14.
+
+### Reproducing item 14
+
+1. Run `npm test`. [Room checks](../tests/classic.test.ts) inject 100 ms round-trip delay and report sweep error. [Step fixtures](../tests/classic-sync.test.ts) exercise stale, duplicate and premature inputs, acknowledgements, interpolation, blocking, damage and results.
+2. Set `COLYSEUS_LATENCY=100` for the server process and repeat the two-window setup in item 13. Hold right on both seats through step 220. Both should reach x 1212. On A tap Bolt when the displayed step is near 444, 702, 942, 1182 and 1422. These timings depend on scheduling. Aim for a block on the first shot and four hits afterward.
+3. Capture the ordered Classic frame payloads from both WebSockets. Compare them at each matching round and step, including events, HP, sweeps and the sealed result. For each launch compare the sweep angle at the sent input's seenStep with the angle at launch. Verify that the UI shows complementary outcomes. Remove the delay setting for ordinary play.
+
+### Reproducing item 15
+
+1. Run `npm test`. Check lobby cancellation, expired movement, dropped pending casts, reserved seats, reconnect token rotation, silent restore, live shot impact and rejection of previous-round input.
+2. Repeat item 14 with two windows. Choose Rematch on A and verify B sees the request while the result stays visible. Agree on B. Check one new countdown, 100 HP each, fresh shot IDs, no cooldowns or projectiles and both processed sequences at zero.
+3. While moving, briefly disconnect A's WebSocket without reloading. Check the notice on B, continued room steps and neutral movement from the first post-drop frame. Restore connectivity within ten seconds. Check the same seat and require a fresh keypress. Repeat with one vote at results. Both votes must clear. Return to the menu on B and check A keeps its result with Rematch disabled.
+4. Close one window in an active duel without firing. Let the seat expire. In a separate run stop the server with one active and one finished room. After retries, verify safe menu return, no winner for unfinished combat and no change to either sealed result.
 
 ## Core Acceptance Matrix
 
