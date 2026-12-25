@@ -3,8 +3,13 @@ import type { MatchView } from '../core/match.ts'
 import type { ShotEvent } from '../core/projectiles.ts'
 
 // Bump when the wire format, Full river rules or training kits change.
-export const classicVersion = 'river-2'
+export const classicVersion = 'river-3'
 export const classicPort = 2567
+export const reconnectSeconds = 10
+export type RoundStatus = {
+  round: number
+  seats: Record<Seat, 'here' | 'away' | 'left' | 'requested'>
+}
 export type Lobby = {
   viewer: Seat
   seats: Record<Seat, 'open' | 'joined' | 'ready'>

@@ -8,12 +8,12 @@ Update after each [build-plan item](build-plan.md). Keep evidence separate from 
 
 | Field | Status |
 |---|---|
-| Current phase | Phase 4, Online Classic PvP |
-| Last completed | 14 Synchronization and perspective validation, 2026-12-25 |
+| Current phase | Phase 4 private Classic PvP verified locally |
+| Last completed | 15 Recovery, policy and mutual rematch, 2026-12-25 |
 | Deferred | Remaining Phase 3 work at the owner's request. Item 10 needs physical T16/T23. Items 11–12 remain open. |
-| Next | 15 Recovery, policy and mutual rematch. Verify T25. |
-| Blocked | No current Phase 4 blocker. No physical phone attached for deferred checks. |
-| Target | Recover a dropped seat and require two votes for a fresh round. |
+| Next | Phase 5 item 16, profiles and persistent inventory. Phase 3 remains deferred. |
+| Blocked | No physical phone attached for deferred checks. No public deployment. |
+| Target | Define identity requirements and verify profile reload, authorized inventory writes and recovery from storage failure. |
 | Evidence | [Tests and desktop browser checks](#device-qa-log). The initial workspace contained planning documents only, without Git metadata or a game build. |
 
 ## How to Update
@@ -66,7 +66,7 @@ Remaining checks deferred on 2026-12-25. Resume after the current Classic work. 
 
 - [x] 13 Authoritative private room and readiness
 - [x] 14 Synchronization and perspective validation
-- [ ] 15 Recovery, policy and mutual rematch
+- [x] 15 Recovery, policy and mutual rematch
 
 ### Phase 5 — Progression and Content
 
@@ -95,7 +95,7 @@ Remaining checks deferred on 2026-12-25. Resume after the current Classic work. 
 | Multiple abilities, cooldowns and expanded AI | 2 | Items 07–08 verified with both kits, cooldowns, dodges and timed attacks on two shield routes. |
 | Combat feedback | 2 | Item 09 verified with damage, blocks, misses, cooldowns, low HP, optional sound and reduced motion. |
 | Responsive controls and web deployment | 3 | Item 10 controls and settings implemented. Physical mobile verification pending. Deployment remains planned. |
-| Authoritative Classic rooms | 4 | Items 13–14 verified on loopback with controlled delay. Recovery pending. |
+| Authoritative Classic rooms | 4 | Items 13–15 verified on loopback with controlled delay, seat recovery, interruption and mutual rematch. |
 | Persistent heroes, profiles, inventory and loadouts | 5 | Planned |
 | Ranked and standings | 6 | Planned |
 | Android package | 7 | Planned, earlier trial possible |
@@ -112,6 +112,12 @@ Remaining checks deferred on 2026-12-25. Resume after the current Classic work. 
 | Reference interpretation | Treat screenshot layout as visual guidance. No approved economy, brand, timer or slot count. | Preserve original content and open decisions | [Design](../design.md) |
 
 ## Decisions Made During Build
+
+### 2026-12-25 · Item 15 · Q28 private room trial
+
+- A lobby departure clears readiness. Once a round starts, reserve a dropped seat for 10 seconds using the open window's Colyseus session. Combat continues. An idle hero stays vulnerable. Stop movement after one second without renewal or immediately on detected drop. Discard pending presses.
+- Explicit departure or expiry before a terminal hit closes the duel without a winner. Keep received results on interruption. Require both players to agree again after a drop. Rematch keeps seats and resets the entire round.
+- Leave public pairing and penalties open. Loopback checks do not establish internet reliability, acceptable aiming error or persistent identity.
 
 ### 2026-12-25 · Item 14 · Q27 timing trial
 
@@ -232,8 +238,8 @@ These are reversible trials. The Q entries below remain open for balance and pro
 | Q24 | Acquisition, unlocks and ownership | Progression and fairness | Prototype earned unlocks only after ownership validation exists | Later 17 |
 | Q25 | Ranked equipment | Avoid permanent power advantages | Evaluate normalization before restricted pools or mode-specific rules | Later 19 |
 | Q26 | Accounts, privacy and recovery | Saved identity and cross-device use | No account for offline play. Define minimal identity before persistent services. | Later 13–16 |
-| Q27 | Network rates, acceptable latency and cast timing | Prevent disagreement between guide and release | Measure server-step acceptance under delay before deciding prediction or compensation | Later 14 |
-| Q28 | Disconnects, leaving, inactivity, cancellation and room loss | Fair recovery and settlement | Verified reconnect if possible. No unsupported result or automatic penalty. | Later 15 |
+| Q27 | Network rates, acceptable latency and cast timing | Prevent disagreement between guide and release | Measured server-step acceptance under injected delay. Competitive tolerance remains open. | Trial 14 |
+| Q28 | Disconnects, leaving, inactivity, cancellation and room loss | Fair recovery and settlement | Ten-second seat reservation, fresh input, no automatic penalty and no result without a sealed outcome. | Trial 15 |
 | Q29 | Public pairing, matchmaking, ranks and rating formula | Queue quality and competitive trust | Private Classic first. Evaluate rating approaches against recorded test outcomes. | Later 15 and 19 |
 | Q30 | Currencies, monetization and purchases | Economy and player trust | Leave commercial flows absent pending a product decision | Optional |
 | Q31 | Rewards, seasons, abandonment penalties and resets | Fair incentives and dispute handling | Defer until ranked validation is stable | Optional |
@@ -241,6 +247,16 @@ These are reversible trials. The Q entries below remain open for balance and pro
 | Q33 | Seat projection and coordinate units | Consistent motion and mirrored feedback | Try vertical reflection only and preserve screen x for both players | Trial 01 |
 
 ## Device QA Log
+
+### 2026-12-25 · Item 15 · local build based on 4bba4b9
+
+Windows 10, Node 24.11.1 and npm 11.6.2. Type checking, 72/72 tests and production build passed. Existing main chunk warning at 1,584.50 kB (426.77 kB gzip). [T25 reproduction](test-plan.md#reproducing-item-15).
+
+- SDK and step tests checked cancellation before start, movement expiry, input cancellation, seat reservation against a third client, rotating credentials, silent restore, live shot impact and clean round state.
+- Two headless Chromium 161 windows at 1280 × 720 with 100 ms injected round-trip delay. One vote held the result. Two votes opened round 2 at step 0 with 100 HP each and zero processed sequences. Dropping the socket while moving restored the same seat during countdown. Movement required a fresh press. Leave closed the unfinished room.
+- A second drop on the results screen cleared both votes. Main menu on B preserved A's victory and disabled Rematch. In a separate idle duel a closed window led to room closure after about 10.14 seconds without a winner. No public matchmaking or deployment tested.
+- Stopped the server with two concurrent rooms. Both active clients could return to the menu without a result. Both finished clients kept their complementary outcomes and could exit. With no server, Chromium 161, Firefox 162 and WebKit 27.2 recovered from failed room creation and passed offline movement, settings, resume and casting checks.
+- Across the item 15 browser runs, the sweep moved up to 13.30° between the displayed step and release under simulated delay. Revisit Q27 before competitive play.
 
 ### 2026-12-25 · Item 14 · local build based on 64f74c0
 

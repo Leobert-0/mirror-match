@@ -70,7 +70,12 @@ Buttons provide keyboard focus, press feedback and a named unavailable state. Pr
 | M-09 | Create or enter a code, handle invalid or full rooms, show both readiness states, then hand off to G-01. |
 | G-01 | Show actual readiness, selected heroes and arena if available. Optional tip — “Move to line up the arrow. Press your skill to fire.” |
 | G-02 | During countdown show moving heroes and blocker, locked skill, and proposed early sweep. At activation remove the lock. Keep block, hit and miss visually distinct. Freeze official results before any ending effects. |
-| G-03 | Present VICTORY or DEFEAT from the local seat. Use distinct text for any approved draw, cancellation or interruption. Show only tracked stats. Offer Play Again or Main Menu and later a mutual rematch. |
+| G-03 | Present VICTORY or DEFEAT from the local seat. Use distinct text for any approved draw, cancellation or interruption. Show only tracked stats. Offer Play Again offline or Rematch and Main menu in Classic. |
+
+### Item 15 · Recovery and rematch
+
+- Explain the running clock, same-window reconnect deadline and exit policy before Ready. During combat show Leave and distinguish a local reconnect from a rival reconnect.
+- Keep a received result visible if the room closes. Show whose vote is outstanding. Disable Rematch while waiting, disconnected or missing a rival. Clear both votes on a drop and release focus when the next countdown starts.
 
 ### Item 13 · Classic private room
 

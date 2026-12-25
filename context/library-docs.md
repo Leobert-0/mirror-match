@@ -76,7 +76,9 @@ Keep HTML controls and canvas input from consuming the same press twice. Test fo
 
 ## Colyseus, Phase 4
 
-**Item 13.** Use the [WebSocket transport](https://docs.colyseus.io/server/transport/ws) and [room lifecycle](https://docs.colyseus.io/room) from Colyseus 0.18. The Node entry point binds only to IPv4 loopback. The browser loads the SDK on demand for Classic. Use `create` and `joinById` with a private room, `setFixedTimestep` in Hz and explicit frame messages. Disable SDK reconnection until item 15. [Integration checks](../tests/classic.test.ts) start an isolated server on an ephemeral port.
+**Items 13–15.** Use the [WebSocket transport](https://docs.colyseus.io/server/transport/ws) and [room lifecycle](https://docs.colyseus.io/room) from Colyseus 0.18. The Node entry point binds only to IPv4 loopback. The browser loads the SDK on demand for Classic. Use `create` and `joinById` with a private room, `setFixedTimestep` in Hz and explicit frame messages. [Integration checks](../tests/classic.test.ts) start an isolated server on an ephemeral port.
+
+Enable [SDK reconnection](https://docs.colyseus.io/room/reconnection) only after the first shared frame. Keep the rotating token in the open window and disable outgoing message buffering. Use `allowReconnection` on drop and resume input only after the server restores the seat and sends its current frame.
 
 The SDK 0.18.10 declarations for `HTTP.del` at lines 93–94 fail TS 7.1.2 with TS2344. Use `skipLibCheck` provisionally to skip declaration-file internals. Keep strict checking of project source, server, tests and calls to SDK APIs. Recheck after SDK upgrades.
 

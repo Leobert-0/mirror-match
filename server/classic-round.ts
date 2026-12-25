@@ -7,8 +7,8 @@ import { validIntent, type Frame } from '../src/network/classic.ts'
 const maxAge = timing.stepsPerSec / 2
 const startStep = timing.stepsPerSec * timing.countdownSec
 
-function controls() {
-  return { movement: 0 as Movement, slot: undefined as number | undefined, sequence: 0, seenStep: 0 }
+function controls(): { movement: Movement; slot?: number; sequence: number; seenStep: number; stopStep: number } {
+  return { movement: 0, sequence: 0, seenStep: 0, stopStep: 0 }
 }
 
 export function classicRound(round: number) {
@@ -24,6 +24,7 @@ export function classicRound(round: number) {
     player.sequence = data.sequence
     player.seenStep = data.seenStep
     player.movement = data.movement
+    player.stopStep = step + timing.stepsPerSec
     const { slot, seenStep } = data
     if (slot !== undefined && player.slot === undefined && seenStep >= startStep &&
         seenStep >= match.duel.readySteps[seat][slot]! && match.skillState(seat, slot).kind === 'ready') {
@@ -44,6 +45,9 @@ export function classicRound(round: number) {
   }
 
   function advance() {
+    // A sleeping tab cannot leave its hero walking indefinitely.
+    if (match.step >= actions.A.stopStep) actions.A.movement = 0
+    if (match.step >= actions.B.stopStep) actions.B.movement = 0
     const events = match.advance(actions)
     actions.A.slot = actions.B.slot = undefined
     if (match.step % 2 === 0 || events.length || match.phase.kind === 'results') return frame(events)

@@ -139,9 +139,9 @@ During active play, check already launched enemy shots for contact within 125 ms
 |---|---|---|
 | One hero reaches zero | End once. Show victory for the surviving side and defeat for the eliminated side. | Brief pose, then offer replay or menu. |
 | Both reach zero | Resolve once under a documented same-step policy. | Item 04 trials a draw when both reach zero within one simulation step, regardless of shot order. Q16 remains provisional. |
-| Background tab or interruption | Clear held controls and prevent time jumps. | Item 06 pauses offline countdown or active play on blur or hidden tab. Resume explicitly with fresh input. Sealed results stand. Online authority continues in later phases. |
-| Disconnect or leave | Distinguish interruption, deliberate exit and an official result. | Allow validated rejoin where possible. Timings and penalties remain open. |
-| Inactivity | Communicate state and let the authority decide. | Warn before any action. No automatic ranked penalty in this plan. |
+| Background tab or interruption | Clear held controls and prevent time jumps. | Offline play pauses until Resume. Classic continues, including existing shots and cooldowns. Both modes require fresh input on return. |
+| Disconnect or leave | Distinguish interruption, deliberate exit and an official result. | Classic reserves a dropped seat for 10 seconds. Stop movement and discard pending presses. A connected Leave or expired reservation ends unfinished combat without a winner. A sealed result stands. |
+| Inactivity | Communicate state and let the authority decide. | In Classic an unrefreshed direction expires after one second. An idle hero stays in play and can take damage. No automatic kick or penalty. |
 | Room canceled or server lost | Never invent a win, reward or rank change. | Recover a recorded result if available, otherwise show interruption and return safely. |
 | Time expires | Applies only if a time limit is adopted. | Leave untimed for the prototype. Decide ties and clock semantics before adding a timer. |
 

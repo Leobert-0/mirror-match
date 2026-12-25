@@ -13,6 +13,13 @@
 }
 #classic:hover, #room button:not(.primary):hover { background: var(--track); }
 #swap[hidden], #room [hidden] { display: none; }
+#exit-duel[hidden], #rematch[hidden] { display: none; }
+#exit-duel { color: var(--rival); }
+#rematch-status { font-size: max(12px, .85em); color: var(--muted); margin: .6em auto; }
+#rematch { margin: auto; font-size: max(12px, 1em); }
+#rematch:disabled { background: var(--track); box-shadow: none; }
+#rematch:not([hidden]) + #replay { color: var(--text); background: var(--panel); }
+.room-policy { font-size: .85em; font-weight: 500; color: var(--muted); }
 #room[open] ~ #controls { visibility: hidden; }
 #room[open] ~ #arena canvas { visibility: hidden; }
 #room[open] ~ #arena { background: url('../assets/river.png') center / cover; }

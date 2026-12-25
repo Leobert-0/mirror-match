@@ -120,7 +120,7 @@ Record T16 and T23 separately for each seat with the browser bars visible and co
 1. Run `npm test`. [Classic room tests](../tests/classic.test.ts) exercise real WebSocket clients on loopback. Check private visibility, old version rejection, third seat refusal, lobby replacement, duplicate Ready, identical step zero, both directions, locked casts, activation on step 360 and the first shared launch.
 2. Run `npm run server` and serve a production build with `npm run preview -- --host 127.0.0.1`. Open two desktop windows. On A choose Classic PvP and Create room. Copy the code into B and join. Expect a knight on A and a mage on B. Check both see the same readiness labels. A third window should report a failed join.
 3. Ready one seat only and wait. No countdown should run. Leave the lobby from the other seat and join again. Both must confirm again. When both are ready check one three-second countdown, movement on both banks and no queued cast. Each player should be below. Try V and check that neither seat changes.
-4. Leave both heroes centered. As A, time fresh Bolt presses near 4, 6, 8 and 10 seconds from countdown start. Check the shared HP changes, VICTORY on A, DEFEAT on B and Main menu. Opening Settings on B must leave the room running. In a separate duel, close one window mid-fight. Expect a room closure message and no invented winner.
+4. Leave both heroes centered. As A, time fresh Bolt presses near 4, 6, 8 and 10 seconds from countdown start. Check the shared HP changes, VICTORY on A, DEFEAT on B and Main menu. Opening Settings on B must leave the room running. In a separate duel, choose Leave mid-fight. Expect a room closure message and no invented winner.
 5. Stop the room server and try creating a room. Check that the error can be dismissed and Play vs AI still works, including pause, resume, seat swap and firing. Leave delay injection and exact perspective comparisons to item 14.
 
 ### Reproducing item 14
@@ -128,6 +128,13 @@ Record T16 and T23 separately for each seat with the browser bars visible and co
 1. Run `npm test`. [Room checks](../tests/classic.test.ts) inject 100 ms round-trip delay and report sweep error. [Step fixtures](../tests/classic-sync.test.ts) exercise stale, duplicate and premature inputs, acknowledgements, interpolation, blocking, damage and results.
 2. Set `COLYSEUS_LATENCY=100` for the server process and repeat the two-window setup in item 13. Hold right on both seats through step 220. Both should reach x 1212. On A tap Bolt when the displayed step is near 444, 702, 942, 1182 and 1422. These timings depend on scheduling. Aim for a block on the first shot and four hits afterward.
 3. Capture the ordered Classic frame payloads from both WebSockets. Compare them at each matching round and step, including events, HP, sweeps and the sealed result. For each launch compare the sweep angle at the sent input's seenStep with the angle at launch. Verify that the UI shows complementary outcomes. Remove the delay setting for ordinary play.
+
+### Reproducing item 15
+
+1. Run `npm test`. Check lobby cancellation, expired movement, dropped pending casts, reserved seats, reconnect token rotation, silent restore, live shot impact and rejection of previous-round input.
+2. Repeat item 14 with two windows. Choose Rematch on A and verify B sees the request while the result stays visible. Agree on B. Check one new countdown, 100 HP each, fresh shot IDs, no cooldowns or projectiles and both processed sequences at zero.
+3. While moving, briefly disconnect A's WebSocket without reloading. Check the notice on B, continued room steps and neutral movement from the first post-drop frame. Restore connectivity within ten seconds. Check the same seat and require a fresh keypress. Repeat with one vote at results. Both votes must clear. Return to the menu on B and check A keeps its result with Rematch disabled.
+4. Close one window in an active duel without firing. Let the seat expire. In a separate run stop the server with one active and one finished room. After retries, verify safe menu return, no winner for unfinished combat and no change to either sealed result.
 
 ## Core Acceptance Matrix
 

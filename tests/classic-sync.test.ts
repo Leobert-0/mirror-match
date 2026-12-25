@@ -47,9 +47,14 @@ test('T17/T24: two delayed views agree through a moving block, four hits and one
     game.input(seat, { round: 1, sequence: 1, seenStep: 0, movement: 1 })
   }
   while (match.phase.kind !== 'results' && match.step < 1700) {
+    if (match.step === 100) {
+      for (const seat of ['A', 'B'] as const) {
+        game.input(seat, { round: 1, sequence: 2, seenStep: 100, movement: 1 })
+      }
+    }
     const index = releases.indexOf(match.step + 1)
     if (index >= 0) {
-      const press = { round: 1, sequence: index + 2, seenStep: match.step - 11, movement: 0, slot: 0 }
+      const press = { round: 1, sequence: index + 3, seenStep: match.step - 11, movement: 0, slot: 0 }
       game.input('A', press)
       game.input('A', press)
     }
@@ -96,4 +101,45 @@ test('T17: interpolation moves only the rival and stops at the received pose', (
     equal(smoothRival(positions, seat, to - 6, 2), positions)
     equal(positions[rival].x, to)
   }
+})
+
+test('T25: unattended movement expires, a dropped seat loses its queued cast, and rematch starts clean', () => {
+  const game = classicRound(1)
+  const { duel } = game.match
+  game.input('B', { round: 1, seenStep: 0, sequence: 1, movement: 1 })
+  while (game.match.step < 120) game.advance()
+  equal(duel.positions.B.x, 1000)
+  while (game.match.step < 360) game.advance()
+  equal(duel.positions.B.x, 1000)
+  const cast = { round: 1, seenStep: 360, sequence: 2, movement: -1, slot: 1 }
+  game.input('B', cast)
+  game.stop('B')
+  game.advance()
+  equal(duel.shots.length, 0)
+  equal(duel.positions.B.x, 1000)
+  game.input('B', { ...cast, sequence: 3 })
+  game.advance()
+  equal(duel.shots.length, 1)
+  const next = classicRound(2)
+  next.input('B', { ...cast, seenStep: 0 })
+  next.advance()
+  deepEqual(next.frame().processed, { A: 0, B: 0 })
+  equal(next.match.duel.positions.B.x, 640)
+  equal(next.match.duel.nextShotId, 1)
+  deepEqual(next.match.duel.readySteps.B, [0, 0])
+})
+
+test('T25: recovery can show the impact of a restored live shot without repeating its launch', () => {
+  const game = classicRound(1)
+  while (game.match.step < 479) game.advance()
+  game.input('A', { round: 1, seenStep: 478, sequence: 1, movement: 0, slot: 0 })
+  const launch = game.advance()!
+  const cues: string[] = []
+  const feedback = createFeedback(e => cues.push(e.kind), () => {}, game.match)
+  feedback(launch, 'B', launch.events)
+  while (game.match.step < 560) {
+    const frame = game.advance()
+    if (frame) feedback(frame, 'B', frame.events)
+  }
+  deepEqual(cues, ['hit'])
 })

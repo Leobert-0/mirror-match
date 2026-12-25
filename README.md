@@ -28,7 +28,9 @@ Open the local URL printed by Vite in a desktop browser. Player vs AI works with
 3. In the second window choose **Classic PvP**, enter the code and choose **Join**. Each player chooses **Ready** once the arena loads. One shared countdown starts.
 4. The first player is the knight and the second is the mage. Both see their own hero below. Classic uses Full river. The room controls both heroes, shots and results.
 
-Classic keeps running while you switch windows or change settings. Closing a window mid-fight ends the room without awarding a win. After a result, **Main menu** lets you create another room. Seat switching, pausing and Play Again are for AI duels only. There is no public deployment or remote matchmaking.
+Classic keeps running while you switch windows, change settings or lose connection. If the connection drops, keep the window open. It automatically tries to reclaim your seat for up to 10 seconds of server grace. Press your controls again after reconnecting. Reloading or opening a new window loses the session.
+
+**Leave** or a missed reconnect deadline ends an unfinished duel without a winner. If combat has already decided the outcome, it stands. Choose **Rematch** after the result. Both players must agree, and a disconnect clears both votes. **Main menu** leaves the room. Seat switching, pausing and Play Again are for AI duels only. There is no public deployment or remote matchmaking.
 
 ## Controls
 
@@ -81,6 +83,6 @@ The [test plan](context/test-plan.md#reproducing-item-10) includes checks for ke
 
 ## Roadmap
 
-Next is item 15, recovery and mutual rematch. Physical mobile checks, performance profiling and web delivery in Phase 3 are deferred.
+The private Classic trial covers items 13–15. Next in the build plan is item 16, profiles and persistent inventory. Physical mobile checks, performance profiling and web delivery in Phase 3 are deferred.
 
 [Build plan](context/build-plan.md) · [Progress tracker](context/progress-tracker.md) · [Combat rules](context/combat-systems.md) · [Architecture](context/architecture.md) · [Artwork and provenance](src/assets/README.md)

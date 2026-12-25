@@ -77,20 +77,27 @@ export class ArenaView extends Scene {
     const impacts = ImpactView(this, arena.width, arena.height, arena.blocker.y)
     let feedback = createFeedback(impacts.show, audio.play)
     const ready = (slot: number) => match?.skillState(viewer, slot).kind === 'ready'
-    const keyboard = bindKeyboard(value.keys, swapSeat, ready, () => !match || !!clock?.paused || dialog.open || portrait.matches)
+    const keyboard = bindKeyboard(value.keys, swapSeat, ready, () =>
+      !match || !!clock?.paused || dialog.open || portrait.matches || classic?.connection.connected === false)
     const hints = KeyboardHints(arena, timing.stepsPerSec, swapSeat, keyboard.requestSkill, !!classic)
-    const panels = MatchPanels(replay, resume, !!classic)
+    const panels = MatchPanels(replay, resume, classic)
     let travel: { fromX: number; startMs: number; durationMs: number } | undefined
-    const unsubscribe = classic?.connection.receive((view, events) => {
+    const unsubscribe = classic?.connection.receive((view, events, reset) => {
       if (!match) classic.started()
-      const gap = match ? view.step - match.step : 0
+      if (reset) {
+        clearInput()
+        impacts.clear()
+        audio.stop()
+        feedback = createFeedback(impacts.show, audio.play, reset === 'restore' ? view : undefined)
+      }
+      const gap = match && !reset ? view.step - match.step : 0
       travel = match && gap > 0 && gap <= 2 && !events.length && match.phase.kind === view.phase.kind
         ? { fromX: match.duel.positions[viewer === 'A' ? 'B' : 'A'].x,
           startMs: performance.now(), durationMs: gap * 1000 / timing.stepsPerSec }
         : undefined
       match = view
       feedback(view, viewer, events)
-    })
+    }, interrupt)
 
     function clearInput() {
       keyboard.clear()
@@ -127,7 +134,7 @@ export class ArenaView extends Scene {
 
     function replay() {
       if (match?.phase.kind !== 'results' || portrait.matches || dialog.open) return
-      if (classic) return location.reload()
+      if (classic) return classic.exit()
       clearInput()
       impacts.clear()
       audio.stop()
@@ -169,7 +176,7 @@ export class ArenaView extends Scene {
 
     const update = (_time: number, deltaMs: number) => {
       if (!match) return
-      const direction = keyboard.direction(hints.padLeft.held, hints.padRight.held)
+      const direction = classic?.connection.connected === false ? 0 : keyboard.direction(hints.padLeft.held, hints.padRight.held)
       const minimal = reduced.matches || value.reduced
       classic?.connection.input(direction, keyboard.takeSkill())
       const elapsedMs = clock?.advance(deltaMs, () => {

@@ -1,5 +1,5 @@
 import type { Seat } from '../core/arena.ts'
-import type { Lobby } from '../network/classic.ts'
+import { reconnectSeconds, type Lobby } from '../network/classic.ts'
 import type { Connection } from '../network/classic-client.ts'
 
 export type ClassicSession = {
@@ -7,6 +7,7 @@ export type ClassicSession = {
   viewer: Seat
   loaded: () => void
   started: () => void
+  exit: () => void
   failed: () => void
 }
 
@@ -21,6 +22,7 @@ export function ClassicPanel(start: (session: ClassicSession) => void) {
   const status = dialog.querySelector<HTMLElement>('#room-status')!
   const ready = dialog.querySelector<HTMLButtonElement>('#ready')!
   const leave = dialog.querySelector<HTMLButtonElement>('#leave-room')!
+  dialog.querySelector('#grace')!.textContent = String(reconnectSeconds)
   let connection: Connection | undefined
   let lobby: Lobby | undefined
   let loaded = false
@@ -69,6 +71,7 @@ export function ClassicPanel(start: (session: ClassicSession) => void) {
           dialog.querySelector('#room-code')!.textContent = connection.code
           start({
             connection, viewer: state.viewer,
+            exit: close,
             loaded() { loaded = true; render() },
             started() { dialog.close() },
             failed() { end('Arena unavailable. Return to the menu to retry.'); void connection?.leave() },
@@ -86,10 +89,9 @@ export function ClassicPanel(start: (session: ClassicSession) => void) {
   }
 
   function close() {
-    if (connection || pending) {
-      void connection?.leave()
-      location.reload()
-    } else dialog.close()
+    if (connection) void connection.leave().then(() => location.reload())
+    else if (pending) location.reload()
+    else dialog.close()
   }
 
   document.querySelector<HTMLButtonElement>('#classic')!.onclick = () => {

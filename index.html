@@ -54,6 +54,7 @@
           <p><span>Mage</span><strong></strong></p>
         </div>
         <button type="button" class="primary" id="ready" disabled>Ready</button>
+        <p class="room-policy">The duel keeps running if you switch tabs or lose connection. You have <span id="grace"></span> seconds to reconnect in this window. Leaving ends an unfinished duel without a winner.</p>
       </section>
       <p role="status" id="room-status"></p>
       <button type="button" id="leave-room" hidden>Back to menu</button>
@@ -88,6 +89,8 @@
       <div id="phase" role="status"></div>
       <section id="result" hidden aria-labelledby="outcome">
         <h2 id="outcome" tabindex="-1" role="status"></h2>
+        <p id="rematch-status" role="status" hidden></p>
+        <button class="primary" id="rematch" type="button" hidden>Rematch</button>
         <button class="primary" id="replay" type="button">Play Again</button>
       </section>
     </main>
@@ -114,6 +117,7 @@
         </button>
       </template>
       <button id="swap" type="button"><kbd></kbd><span>Switch seat</span></button>
+      <button id="exit-duel" type="button" hidden>Leave</button>
       <span id="identity" role="status"></span>
     </div>
     <p id="error" role="alert" hidden>Arena unavailable. <a href="">Retry</a></p>
